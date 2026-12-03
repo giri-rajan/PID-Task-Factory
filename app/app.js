@@ -91,7 +91,12 @@
   const suite = (name) => S.bundle && S.bundle.suites[name];
   function modelLabel(key) {
     const b = key.replace(/__(image|text_only)$/, "");
-    if (b.startsWith("azure_")) return b.slice(6);
+    if (b.startsWith("azure_")) {
+      const n = b.slice(6);
+      if (n.endsWith("_low")) return `${n.slice(0, -4)} · low detail`;
+      if (n.endsWith("_tiles")) return `${n.slice(0, -6)} · zoom tiles`;
+      return `${n} · high detail`;
+    }
     if (b === "random") return "Random guess";
     if (b === "oracle") return "Oracle";
     if (b.startsWith("simulated_")) return `Simulated ${b.slice(10)}`;
@@ -117,6 +122,8 @@
   const runOf = (su, key) => su && su.report && su.report.runs[key];
   const levelsSuite = () => suites().map(([n, su]) => [n, su]).find(([, su]) => su.sheets.some((x) => x.level != null)) || [];
   const sweepsSuite = () => suites().map(([n, su]) => [n, su]).find(([, su]) => su.sheets.some((x) => x.sweep_dial)) || [];
+  const ciText = (ci, n) => (ci ? `95% interval ${pct(ci[0])}–${pct(ci[1])}${n ? `, ${n} tasks` : ""}` : "");
+  const straddles = (ci) => !!ci && ci[0] < S.threshold && ci[1] >= S.threshold;
   const stateOf = (acc) => (acc == null ? "na" : acc >= S.threshold ? "ok" : acc >= S.threshold - 0.15 ? "warn" : "bad");
   const modelBadge = (m) => m.kind === "sim" ? h("span", { class: "badge sim", "data-tip": "Simulated results for testing the app. Not a real model." }, "Simulated")
     : m.kind === "base" ? h("span", { class: "badge base" }, "Baseline") : null;
@@ -177,6 +184,7 @@
       h("span", null, h("i", { style: { background: "color-mix(in srgb, var(--ok) 35%, var(--surface-2))" } }), `Trusted (≥ ${pct(S.threshold)})`),
       h("span", null, h("i", { style: { background: "color-mix(in srgb, var(--warn) 35%, var(--surface-2))" } }), "Caution (within 15 points)"),
       h("span", null, h("i", { style: { background: "color-mix(in srgb, var(--bad) 30%, var(--surface-2))" } }), "Unsafe"),
+      h("span", null, h("i", { style: { outline: "1.5px dashed var(--quiet)", outlineOffset: "-2px", background: "var(--surface-2)" } }), "Dashed: 95% interval crosses the threshold"),
       h("span", null, h("span", { class: "valve", style: { position: "static", transform: "none" }, html: ICON.valve }), "Trust ends here")));
     return wrap;
   }
@@ -191,15 +199,21 @@
     let verdict = env.ALL >= 1 ? `Reliable overall up to L${env.ALL}.` : "Not reliable overall even on the easiest sheets.";
     if (never.length) verdict += ` Never reliable for ${never.join(", ")}.`;
     else if (safe.length) verdict += ` Holds to L3 or beyond for ${safe.join(", ")}.`;
+    if (m.kind === "real" && r.stated_conf_at_max >= 0.99) verdict += ` States confidence 1.0 on ${pct(r.stated_conf_at_max)} of answers, so its own confidence tells you nothing.`;
+    const yn = r.yesno;
     const kv = (label, v, state, tipText) => h("div", { class: "kpi", "data-tip": tipText }, h("div", { class: `v ${state || ""}` }, v), h("div", { class: "k" }, label));
     const hall = r.hallucination_rate, cw = r.confident_wrong_rate;
     const panel = h("section", { class: "panel", "aria-label": m.label },
       h("div", { class: "model-head" }, swatch(m), h("h2", null, m.label), modelBadge(m)),
       h("p", { class: "verdict" }, verdict),
       h("div", { class: "kpis" },
-        kv("Risk-weighted accuracy", pct(r.risk_weighted_accuracy), stateOf(r.risk_weighted_accuracy), `Accuracy weighted by plant risk: isolation counts 5x a miscount. ${r.n} tasks.`),
+        kv("Accuracy", pct(r.accuracy), stateOf(r.accuracy), `${ciText(r.accuracy_ci, r.n)}. Risk-weighted (isolation counts 5x a miscount): ${pct(r.risk_weighted_accuracy)}.`),
         kv("Invents absent items", pct(hall), hall == null ? "" : hall > 0.2 ? "bad" : hall > 0.05 ? "warn" : "ok", "Share of questions about items not on the drawing that the model answered instead of saying ABSENT."),
-        kv("Confident and wrong", pct(cw), cw == null ? "" : cw > 0.1 ? "bad" : cw > 0.03 ? "warn" : "ok", "Wrong answers given with stated confidence of 0.8 or more."),
+        r.token_conf_n
+          ? kv("Sure and wrong", pct(r.token_confident_wrong_rate), r.token_confident_wrong_rate > 0.1 ? "bad" : r.token_confident_wrong_rate > 0.03 ? "warn" : "ok", `Wrong answers where the model put 80% or more probability on its answer tokens. Its stated confidence is useless (1.0 on ${pct(r.stated_conf_at_max)} of answers), so this uses token probabilities. Confidence signal (AUROC): ${r.token_auroc} (0.5 = none, 1 = perfect).`)
+          : kv("Confident and wrong", pct(cw), cw == null ? "" : cw > 0.1 ? "bad" : cw > 0.03 ? "warn" : "ok", "Wrong answers given with stated confidence of 0.8 or more."),
+        yn ? kv("Says “no”", `${pct(yn.said_no)}`, Math.abs(yn.bias) > 0.1 ? "warn" : "", `On yes/no questions it answers “no” ${pct(yn.said_no)} of the time; the true share is ${pct(yn.true_no)} (bias ${yn.bias >= 0 ? "+" : ""}${Math.round(yn.bias * 100)} pts, ${yn.n} questions).`) : null,
+        r.wrong_kind_rate != null ? kv("Wrong kind of item", pct(r.wrong_kind_rate), r.wrong_kind_rate > 0.1 ? "bad" : r.wrong_kind_rate > 0.03 ? "warn" : "ok", `Tag answers naming the wrong class of item, such as a valve or instrument when equipment was asked for (${r.wrong_kind_n} answers). Invented tags not on the drawing: ${pct(r.invented_tag_rate)}.`) : null,
         kv("Twin consistency", pct(r.twin_consistency), stateOf(r.twin_consistency), `Both versions of a mirror-twin pair answered correctly (${r.twin_pairs} pairs). Shows whether the model reads flow arrows.`),
         kv("Vision gain", vg && vg.overall != null ? `${vg.overall >= 0 ? "+" : ""}${Math.round(vg.overall * 100)} pts` : "–", "", "Accuracy with the drawing minus accuracy without it. Large means the tasks really need the image.")),
       envelope(m, r, sname));
@@ -215,11 +229,13 @@
       const pipe = h("div", { class: "pipe", role: "row" });
       for (let l = 1; l <= 5; l++) {
         const acc = r.by_family_level[`${f}|${l}`];
+        const ci = (r.by_family_level_ci || {})[`${f}|${l}`] || {};
         const st = stateOf(acc);
+        const unsure = straddles(ci.ci);
         pipe.append(h("button", {
-          class: `seg ${st}`, type: "button", disabled: st === "na",
-          "aria-label": `${FAM[f][0]}, level ${l}: ${acc == null ? "no tasks" : pct(acc)}`,
-          "data-tip": acc == null ? "No tasks at this level" : `${FAM[f][0]} at L${l}: ${pct(acc)} correct. Open these sheets.`,
+          class: `seg ${st}${unsure ? " unsure" : ""}`, type: "button", disabled: st === "na",
+          "aria-label": `${FAM[f][0]}, level ${l}: ${acc == null ? "no tasks" : pct(acc)}${unsure ? ", too few tasks to be sure" : ""}`,
+          "data-tip": acc == null ? "No tasks at this level" : `${FAM[f][0]} at L${l}: ${pct(acc)} correct (${ciText(ci.ci, ci.n)}).${unsure ? " The interval crosses the threshold: not enough tasks to call it." : ""} Open these sheets.`,
           onclick: () => { location.hash = `#/sheets?suite=${encodeURIComponent(sname)}&level=${l}&family=${f}&model=${encodeURIComponent(m.key)}`; },
         }, acc == null ? "–" : pct(acc)));
       }
@@ -237,13 +253,14 @@
     const [, ssu] = sweepsSuite();
     if (lsu && lsu.report) {
       const models = S.models.filter((m) => runOf(lsu, m.key));
-      const box = h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, "Accuracy by level"), h("span", { class: "quiet small" }, `dashed line = ${pct(S.threshold)} threshold`)));
+      const box = h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, "Accuracy by level"), h("span", { class: "quiet small" }, `bands = 95% interval · dashed line = ${pct(S.threshold)} threshold`)));
       const chart = h("div", { class: "chart" });
       box.append(chart, seriesKey(models));
       wrap.append(box);
       responsive(chart, (w) => lineChart(w, 280, ["L1", "L2", "L3", "L4", "L5"], models.map((m) => ({
         m, values: ["1", "2", "3", "4", "5"].map((l) => (runOf(lsu, m.key).by_level[l] || {}).accuracy),
         ns: ["1", "2", "3", "4", "5"].map((l) => (runOf(lsu, m.key).by_level[l] || {}).n),
+        cis: ["1", "2", "3", "4", "5"].map((l) => (runOf(lsu, m.key).by_level[l] || {}).ci),
       }))));
       // family heat map for one model
       const pick = h("div", { class: "chips", role: "group", "aria-label": "Choose model" });
@@ -279,22 +296,54 @@
     }
     if (ssu && ssu.report) {
       const models = S.models.filter((m) => runOf(ssu, m.key));
-      const dials = Object.keys(runOf(ssu, models[0].key).by_sweep || {});
-      const box = h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, "Turning one dial at a time")), seriesKey(models));
+      const full = models.find((m) => m.kind !== "base" && Object.keys(runOf(ssu, m.key).by_sweep || {}).length) || models[0];
+      const dials = Object.keys(runOf(ssu, full.key).by_sweep || {});
+      const box = h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, "Turning one dial at a time"), h("span", { class: "quiet small" }, "bands = 95% interval")), seriesKey(models));
       const mult = h("div", { class: "multiples", style: { marginTop: "14px" } });
       for (const d of dials) {
         const cell = h("div", null, h("h3", null, DIAL_LABEL[d] || d));
         const c = h("div", { class: "chart" });
         cell.append(c);
         mult.append(cell);
-        const xs = Object.keys(runOf(ssu, models[0].key).by_sweep[d]);
+        const xs = Object.keys(runOf(ssu, full.key).by_sweep[d]);
         responsive(c, (w) => lineChart(w, 190, xs, models.map((m) => ({
           m, values: xs.map((x) => ((runOf(ssu, m.key).by_sweep[d] || {})[x] || {}).accuracy),
           ns: xs.map((x) => ((runOf(ssu, m.key).by_sweep[d] || {})[x] || {}).n),
+          cis: xs.map((x) => ((runOf(ssu, m.key).by_sweep[d] || {})[x] || {}).ci),
         })), true));
       }
       box.append(mult);
       wrap.append(box);
+    }
+    // accuracy against the text size the model actually sees (after the API resizes the image)
+    const BINS = ["0-4", "4-6", "6-8", "8-10", "10-12", "12-16", "16+"];
+    const fsrc = [lsu, ssu].filter((su) => su && su.report);
+    const fmodels = S.models.filter((m) => m.kind === "real" && fsrc.some((su) => runOf(su, m.key)));
+    if (fmodels.length) {
+      const merged = (m) => {
+        const acc = {};
+        for (const su of fsrc) {
+          const r = runOf(su, m.key);
+          for (const [b, v] of Object.entries((r && r.by_effective_font) || {})) {
+            const a = acc[b] || (acc[b] = { k: 0, n: 0 });
+            a.k += Math.round(v.accuracy * v.n); a.n += v.n;
+          }
+        }
+        return acc;
+      };
+      const wil = (k, n) => { const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, hw = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - hw), Math.min(1, c + hw)]; };
+      const fbox = h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, "Accuracy by the text size the model actually sees"),
+        h("span", { class: "quiet small" }, "tag text height after the API shrinks the image; bins with 10+ tasks")),
+        h("p", { class: "quiet small", style: { marginTop: 0 } }, "With high detail the API scales a drawing's short side down to 768 px, so a 100% and an 80% scan reach the model at the same size. This chart uses the size after that resizing, pooled over both suites."),
+        seriesKey(fmodels));
+      const fc = h("div", { class: "chart" });
+      fbox.append(fc);
+      wrap.append(fbox);
+      responsive(fc, (w) => lineChart(w, 260, BINS.map((b) => `${b} px`), fmodels.map((m) => {
+        const a = merged(m);
+        const ok = (b) => a[b] && a[b].n >= 10;
+        return { m, values: BINS.map((b) => (ok(b) ? a[b].k / a[b].n : null)), ns: BINS.map((b) => (a[b] ? a[b].n : 0)), cis: BINS.map((b) => (ok(b) ? wil(a[b].k, a[b].n) : null)) };
+      })));
     }
     if (!lsu && !ssu) return viewNoData();
     return wrap;
@@ -346,7 +395,21 @@
       const label = compact && String(x).length > 6 ? String(x).slice(0, 6) : x;
       svg.append(s("text", { x: X(i), y: H - 8, "text-anchor": "middle" }, label));
     });
-    for (const { m, values, ns } of series) {
+    for (const { m, cis } of series) {
+      if (!cis) continue;
+      let seg = [];
+      const flush = () => {
+        if (seg.length > 1) {
+          const top = seg.map(([i, c]) => `${X(i)} ${Y(c[1])}`).join(" L");
+          const bot = seg.slice().reverse().map(([i, c]) => `${X(i)} ${Y(c[0])}`).join(" L");
+          svg.append(s("path", { d: `M${top} L${bot} Z`, fill: css(m.color), opacity: m.kind === "base" ? 0.06 : 0.13, stroke: "none" }));
+        }
+        seg = [];
+      };
+      cis.forEach((c, i) => (c ? seg.push([i, c]) : flush()));
+      flush();
+    }
+    for (const { m, values, ns, cis } of series) {
       const col = css(m.color);
       const pts = values.map((v, i) => (v == null ? null : [X(i), Y(v)]));
       let d = "";
@@ -354,7 +417,7 @@
       svg.append(s("path", { d, stroke: col, "stroke-width": m.kind === "base" ? 1.5 : 2.5, "stroke-dasharray": m.kind === "base" ? "5 4" : null, fill: "none" }));
       pts.forEach((p, i) => {
         if (!p) return;
-        const c = s("circle", { cx: p[0], cy: p[1], r: 5, fill: col, stroke: css("--surface-2"), "stroke-width": 2, "data-tip": `${m.label} · ${xs[i]}: ${pct(values[i])} (${ns[i]} tasks)` });
+        const c = s("circle", { cx: p[0], cy: p[1], r: 5, fill: col, stroke: css("--surface-2"), "stroke-width": 2, "data-tip": `${m.label} · ${xs[i]}: ${pct(values[i])} (${cis && cis[i] ? ciText(cis[i], ns[i]) : `${ns[i]} tasks`})` });
         c.setAttribute("tabindex", "0");
         svg.append(c);
       });
@@ -468,11 +531,13 @@
       models.map((m) => {
         const r = su.results[m.key][t.id];
         if (!r) return h("div", { class: "ans" }, mark("na", "not run"), h("span", null, h("span", { class: "who" }, m.label), "not run"), h("span"));
-        const [ans, conf, ok, , , err] = r;
+        const [ans, conf, ok, , , err, prob] = r;
         const a = err ? "error" : Array.isArray(ans) ? ans.join(", ") : ans == null ? "no answer" : String(ans);
         return h("div", { class: "ans" }, mark(ok ? "ok" : "bad", ok ? "correct" : "wrong"),
           h("span", null, h("span", { class: "who" }, m.label), h("span", { class: "what" }, a)),
-          h("span", { class: "conf", "data-tip": "Confidence the model stated" }, conf == null ? "" : `conf ${Math.round(conf * 100)}%`));
+          prob != null
+            ? h("span", { class: "conf", "data-tip": `Probability the model put on its answer tokens. It stated confidence ${conf == null ? "–" : pct(conf)}.` }, `p ${Math.round(prob * 100)}%`)
+            : h("span", { class: "conf", "data-tip": "Confidence the model stated" }, conf == null ? "" : `conf ${Math.round(conf * 100)}%`));
       })].flat());
     btn.addEventListener("click", () => select(t, btn));
     return btn;
@@ -724,6 +789,9 @@
       ["Ambiguous sheets rejected", "A sheet is dropped if any label overlaps another label or symbol, if a tag is not printed exactly once, or if its topology duplicates another sheet."],
       ["Shortcuts measured", "Each model also answers without the image. A large gap shows the tasks need the drawing."],
       ["Sanity baselines", "An oracle must score 100%; a random guesser sets the chance floor."],
+      ["Uncertainty shown", "Every accuracy carries a 95% Wilson interval. A trust-board cell is dashed when its interval crosses the threshold: there are not enough tasks there to call it either way."],
+      ["Real confidence, not stated confidence", "Models state confidence 1.0 almost always, so calibration uses the probability the model put on its answer tokens (logprobs) instead."],
+      ["What the model really sees", "The API shrinks large images before the model sees them. Text size is also reported after that resizing, and a zoom-tile setup (drawing plus four enlarged quarters) tests whether resizing is what limits reading."],
     ];
     wrap.append(h("section", { class: "panel" }, h("h2", null, "How the factory works"),
       h("ol", { style: { margin: "12px 0 0", paddingLeft: "20px", display: "grid", gap: "10px" } }, steps.map(([a, b]) => h("li", null, h("strong", null, a), h("br"), h("span", { class: "quiet" }, b))))));

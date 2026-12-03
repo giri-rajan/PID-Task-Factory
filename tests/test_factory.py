@@ -1,5 +1,6 @@
 """End-to-end checks for the task factory. Run: python -m unittest discover tests"""
 import json
+import math
 import os
 import shutil
 import tempfile
@@ -7,9 +8,9 @@ import unittest
 
 from pidfactory.dials import LEVELS
 from pidfactory.factory import build, suite_groups
-from pidfactory.harness import load_jsonl, parse_reply, run
+from pidfactory.harness import answer_prob, load_jsonl, make_tiles, parse_reply, run
 from pidfactory.report import markdown
-from pidfactory.score import score_one, score_run
+from pidfactory.score import api_view_factor, score_one, score_run, wilson
 
 
 def _small_levels(n=1):
@@ -89,6 +90,56 @@ class FactoryTest(unittest.TestCase):
         t = {"id": "x", "answer_type": "tag", "answer": "ABSENT", "evidence": []}
         self.assertTrue(score_one(t, {"answer": "Not shown on the drawing"})["correct"])
         self.assertFalse(score_one(t, {"answer": "P-101"})["correct"])
+
+    def test_wilson_interval(self):
+        lo, hi = wilson(8, 10)
+        self.assertLess(lo, 0.8)
+        self.assertGreater(hi, 0.8)
+        self.assertAlmostEqual(lo, 0.4902, places=3)
+        self.assertIsNone(wilson(0, 0))
+        lo, hi = wilson(10, 10)
+        self.assertEqual(hi, 1.0)
+
+    def test_api_view_factor(self):
+        # high detail: fit 2048 square, then short side to 768
+        self.assertAlmostEqual(api_view_factor((2400, 864)), 2048 / 2400, places=4)
+        self.assertAlmostEqual(api_view_factor((2000, 1500)), 768 / 1500, places=4)
+        self.assertEqual(api_view_factor((600, 400)), 1.0)
+        self.assertAlmostEqual(api_view_factor((1024, 512), "low"), 0.5)
+
+    def test_answer_prob_uses_answer_tokens_only(self):
+        txt = '{"answer": "P-101", "confidence": 1, "evidence": []}'
+        toks = [('{"', 0.0), ("answer", 0.0), ('":', 0.0), (' "', 0.0), ("P", math.log(0.5)), ("-101", math.log(0.8)),
+                ('",', 0.0), (' "', 0.0), ("confidence", 0.0), ('":', 0.0), (" ", 0.0), ("1", math.log(0.1)), ("}", 0.0)]
+        self.assertAlmostEqual(answer_prob(txt, toks), 0.4, places=3)
+
+    def test_tiles_are_four_enlarged_quarters(self):
+        sheet = load_jsonl(os.path.join(self.levels, "sheets.jsonl"))[0]
+        tiles = make_tiles(os.path.join(self.levels, sheet["image"]))
+        self.assertEqual(len(tiles), 4)
+        from PIL import Image
+        import io
+        w = Image.open(io.BytesIO(tiles[0])).size[0]
+        self.assertGreater(w, sheet["image_size"][0] / 2)
+
+    def test_wrong_kind_and_invented_tag(self):
+        sheet = {"nodes": [{"tag": "P-101", "kind": "pump"}, {"tag": "HV-101", "kind": "gate_valve"},
+                           {"tag": "LT-201", "kind": "transmitter"}]}
+        t = {"id": "x", "answer_type": "tag", "answer": "P-101", "evidence": []}
+        self.assertTrue(score_one(t, {"answer": "HV-101"}, sheet)["wrong_kind"])
+        self.assertFalse(score_one(t, {"answer": "P-101"}, sheet)["wrong_kind"])
+        self.assertTrue(score_one(t, {"answer": "P-999"}, sheet)["invented_tag"])
+        t = {"id": "x", "answer_type": "tagset", "answer": ["HV-101"], "evidence": []}
+        self.assertTrue(score_one(t, {"answer": "HV-101, LT-201"}, sheet)["wrong_kind"])
+
+    def test_report_has_intervals_and_habits(self):
+        res = os.path.join(self.tmp, "res-levels")
+        run(self.levels, "oracle", res, workers=2)
+        s = score_run(self.levels, res)["runs"]["oracle__image"]
+        self.assertEqual(s["yesno"]["bias"], 0.0)
+        self.assertEqual(s["wrong_kind_rate"], 0.0)
+        self.assertTrue(all("ci" in v for v in s["by_level"].values()))
+        self.assertTrue(s["by_effective_font"])
 
     def test_parse_reply(self):
         d = parse_reply('Sure: {"answer": "P-101", "confidence": 1.7, "evidence": "P-101"}')

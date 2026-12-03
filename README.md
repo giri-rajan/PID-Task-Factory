@@ -81,8 +81,17 @@ L2) show which factor breaks each model.
 - **Accuracy** and **risk-weighted accuracy** (an isolation error costs 5x a miscount)
 - **Partial credit**: set F1 for valve lists, error size for counts
 - **Hallucination rate**: answers about items that do not exist
-- **Confident & wrong**: wrong answers given with confidence ≥ 0.8
-- **ECE**: calibration of stated confidence
+- **95% intervals**: every accuracy carries a Wilson interval; trust-board cells whose interval
+  crosses the threshold are drawn dashed (not enough tasks to call it)
+- **Confidence, two ways**: the confidence the model *states*, and the probability it put on its
+  answer tokens (logprobs). Report: share of answers stated at 1.0, confident & wrong, ECE and
+  AUROC (does confidence separate right from wrong; 0.5 = no signal) for each
+- **Yes/no bias**: share of "no" answers minus the true share
+- **Wrong kind of answer**: a tag answer naming the wrong class of item (a valve when equipment
+  was asked for); **invented tag**: a tag that is not on the drawing
+- **Effective text size**: tag text height after the API's own image resizing (high detail
+  scales the short side to 768 px), so scan resolution and font size are compared on what the
+  model actually sees
 - **Grounded accuracy**: correct AND cites the tags the reasoning needs
 - **Twin consistency**: both twins right
 - **Vision gain**: accuracy with image minus accuracy without it (should be large; if not,
@@ -104,8 +113,13 @@ python -m pidfactory generate --suite sweeps --n 4 --out data/sweeps
 python -m pidfactory run   --data data/levels --models oracle,random
 # 3. real models (Azure deployment names after "azure:")
 python -m pidfactory run   --data data/levels --models azure:gpt-4o,azure:gpt-4o-mini --text-only --workers 4
+#    same deployment, other setups: @low = image detail low, @tiles = drawing + 4 zoomed quarters
+python -m pidfactory run   --data data/levels --models azure:gpt-4o@low,azure:gpt-4o@tiles
+python -m pidfactory run   --data data/sweeps --models azure:gpt-4o@tiles --dials tag_font_px,resolution
 # 4. score + charts + markdown report
 python -m pidfactory score --data data/levels
+# 5. copy reports, charts and sample sheets with model replies into samples/ (kept in git)
+python -m pidfactory samples --suite data/levels --suite data/sweeps
 ```
 
 Outputs go to `results/<suite>/`: one JSONL per model and mode (cached, so re-running
@@ -124,7 +138,9 @@ python -m unittest discover tests
 
 Builds a small suite in a temp folder and checks reproducibility (same seed, same tasks),
 that every task points at a rendered sheet, that the oracle scores 100%, answer parsing and
-scoring for each answer type, and that sweeps report no trust envelope.
+scoring for each answer type, that sweeps report no trust envelope, the Wilson interval, the
+API resize model, token-probability extraction, zoom tiles, and the wrong-kind / invented-tag
+checks.
 
 ## Web app
 

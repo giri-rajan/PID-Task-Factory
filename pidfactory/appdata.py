@@ -23,6 +23,7 @@ def export(pairs: list[tuple[str, str]], app_dir: str = APP_DIR, threshold=0.8) 
         sheets = load_jsonl(os.path.join(data_dir, "sheets.jsonl"))
         tasks = load_jsonl(os.path.join(data_dir, "tasks.jsonl"))
         tmap = {t["id"]: t for t in tasks}
+        smap = {s["sheet_id"]: s for s in sheets}
         with open(os.path.join(data_dir, "manifest.json")) as f:
             manifest = json.load(f)
         img_out = os.path.join(out_data, name, "images")
@@ -54,9 +55,10 @@ def export(pairs: list[tuple[str, str]], app_dir: str = APP_DIR, threshold=0.8) 
                     t = tmap.get(r["task_id"])
                     if not t:
                         continue
-                    sc = score_one(t, r)
+                    sc = score_one(t, r, smap.get(t["sheet_id"]))
                     rows[r["task_id"]] = [r.get("answer"), r.get("confidence"), int(bool(sc["correct"])),
-                                          round(sc["partial"], 3), r.get("evidence") or [], int(sc["error"])]
+                                          round(sc["partial"], 3), r.get("evidence") or [], int(sc["error"]),
+                                          (r.get("meta") or {}).get("answer_prob")]
                     if r.get("meta", {}).get("simulated"):
                         simulated.add(key)
                 results[key] = rows

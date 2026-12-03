@@ -35,6 +35,7 @@ def main():
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--detail", default="high", choices=["high", "low", "auto"])
     r.add_argument("--families", default=None)
+    r.add_argument("--dials", default=None, help="sweeps only: comma list of swept dials to run")
 
     s = sub.add_parser("score", help="score results, write report.json, report.md and charts")
     s.add_argument("--data", required=True)
@@ -45,6 +46,10 @@ def main():
     ex.add_argument("--suite", action="append", required=True,
                     help="data_dir[:results_dir]; repeat for several suites")
     ex.add_argument("--threshold", type=float, default=0.8)
+
+    sm = sub.add_parser("samples", help="copy reports, charts and a few sheets into samples/ for readers")
+    sm.add_argument("--suite", action="append", required=True, help="data_dir[:results_dir]; repeat")
+    sm.add_argument("--out", default="samples")
 
     sv = sub.add_parser("serve", help="run the web app locally with live generation")
     sv.add_argument("--port", type=int, default=8765)
@@ -63,10 +68,11 @@ def main():
         from .harness import run
         res = a.results or os.path.join("results", os.path.basename(a.data.rstrip("/")))
         fams = a.families.split(",") if a.families else None
+        dials = a.dials.split(",") if a.dials else None
         for m in a.models.split(","):
-            run(a.data, m.strip(), res, False, a.limit, a.workers, a.detail, fams)
+            run(a.data, m.strip(), res, False, a.limit, a.workers, a.detail, fams, dials=dials)
             if a.text_only:
-                run(a.data, m.strip(), res, True, a.limit, a.workers, a.detail, fams)
+                run(a.data, m.strip(), res, True, a.limit, a.workers, a.detail, fams, dials=dials)
     elif a.cmd == "score":
         from .score import score_run
         from .report import charts, markdown
@@ -85,6 +91,14 @@ def main():
             d, _, r = s.partition(":")
             pairs.append((d, r or os.path.join("results", os.path.basename(d.rstrip("/")))))
         print("wrote", export(pairs, threshold=a.threshold))
+    elif a.cmd == "samples":
+        from .samples import export_samples
+        pairs = []
+        for x in a.suite:
+            d, _, r = x.partition(":")
+            pairs.append((d, r or os.path.join("results", os.path.basename(d.rstrip("/")))))
+        for p in export_samples(pairs, a.out):
+            print("wrote", p)
     elif a.cmd == "serve":
         from .server import serve
         serve(a.port, a.host)

@@ -3,6 +3,9 @@
 Providers
   azure:<deployment>   Azure OpenAI deployment (e.g. azure:gpt-4o). Needs env vars
                        AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_OPENAI_API_VERSION
+  azure:<dep>@low      same deployment, image sent with detail=low (512 px thumbnail)
+  azure:<dep>@tiles    whole drawing plus four zoomed-in overlapping quarters (tests whether
+                       the API's image downscaling is what limits small-text reading)
   oracle               returns the true answer (sanity check of the scorer: must score 100%)
   random               type-aware random guesser (chance floor)
 
@@ -17,6 +20,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import random
 import re
@@ -47,7 +51,7 @@ def user_prompt(task: dict, text_only: bool) -> str:
 
 # ------------------------------------------------------------------ providers
 class Azure:
-    def __init__(self, deployment: str, detail: str = "high"):
+    def __init__(self, deployment: str, detail: str = "high", tiles: bool = False):
         from openai import AzureOpenAI
         self.client = AzureOpenAI(
             azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
@@ -56,21 +60,28 @@ class Azure:
         )
         self.deployment = deployment
         self.detail = detail
+        self.tiles = tiles
+        self.use_logprobs = True
         self.use_temperature = True
         self.token_param = "max_completion_tokens"
 
     def ask(self, task, image_path, text_only):
-        content = [{"type": "text", "text": user_prompt(task, text_only)}]
+        prompt = user_prompt(task, text_only)
+        content = [{"type": "text", "text": prompt}]
         if not text_only:
             with open(image_path, "rb") as f:
-                b64 = base64.b64encode(f.read()).decode()
-            content.append({"type": "image_url",
-                            "image_url": {"url": f"data:image/png;base64,{b64}", "detail": self.detail}})
+                content.append(_image_part(f.read(), self.detail))
+            if self.tiles:
+                content[0]["text"] = TILE_NOTE + prompt
+                for png in make_tiles(image_path):
+                    content.append(_image_part(png, "high"))
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
         for attempt in range(6):
             kw = {self.token_param: 2000}
             if self.use_temperature:
                 kw["temperature"] = 0
+            if self.use_logprobs:
+                kw["logprobs"] = True
             try:
                 t0 = time.time()
                 r = self.client.chat.completions.create(
@@ -78,9 +89,16 @@ class Azure:
                     response_format={"type": "json_object"}, **kw)
                 txt = r.choices[0].message.content or ""
                 usage = r.usage.model_dump() if r.usage else {}
-                return txt, {"latency_s": round(time.time() - t0, 2), "usage": usage}
+                meta = {"latency_s": round(time.time() - t0, 2), "usage": usage}
+                lp = getattr(r.choices[0], "logprobs", None)
+                if lp and lp.content:
+                    meta["answer_prob"] = answer_prob(txt, [(t.token, t.logprob) for t in lp.content])
+                return txt, meta
             except Exception as e:  # adapt to model-specific parameter support, back off on limits
                 msg = str(e)
+                if "logprobs" in msg and self.use_logprobs:
+                    self.use_logprobs = False
+                    continue
                 if "temperature" in msg and self.use_temperature:
                     self.use_temperature = False
                     continue
@@ -94,6 +112,58 @@ class Azure:
                     continue
                 return "", {"error": msg[:300]}
         return "", {"error": "retries_exhausted"}
+
+
+TILE_NOTE = ("You get the whole drawing first, then four zoomed-in quarters of it (top-left, top-right, "
+             "bottom-left, bottom-right) that overlap slightly. Use the quarters to read small text.\n")
+
+
+def _image_part(png: bytes, detail: str) -> dict:
+    b64 = base64.b64encode(png).decode()
+    return {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}", "detail": detail}}
+
+
+def make_tiles(image_path: str, overlap: float = 0.08, target_short: int = 768, max_up: float = 2.0) -> list[bytes]:
+    """Four overlapping quarters, each enlarged so its short side reaches the API's 768 px
+    (at most 2x), so small tags cover more of the model's vision patches."""
+    import io
+    from PIL import Image
+    im = Image.open(image_path).convert("RGB")
+    w, h = im.size
+    out = []
+    for fy in (0, 1):
+        for fx in (0, 1):
+            x0 = max(0, int(w * (fx * 0.5 - overlap)))
+            x1 = min(w, int(w * (fx * 0.5 + 0.5 + overlap)))
+            y0 = max(0, int(h * (fy * 0.5 - overlap)))
+            y1 = min(h, int(h * (fy * 0.5 + 0.5 + overlap)))
+            t = im.crop((x0, y0, x1, y1))
+            k = min(max_up, max(1.0, target_short / min(t.size)))
+            if k > 1:
+                t = t.resize((round(t.size[0] * k), round(t.size[1] * k)), Image.LANCZOS)
+            buf = io.BytesIO()
+            t.save(buf, format="PNG")
+            out.append(buf.getvalue())
+    return out
+
+
+def answer_prob(txt: str, tokens: list[tuple[str, float]]) -> float | None:
+    """Probability the model gave to the tokens of its "answer" value (temperature-0 decode).
+    A real confidence signal, unlike the self-reported confidence field."""
+    m = re.search(r'"answer"\s*:\s*', txt)
+    if not m:
+        return None
+    start = m.end()
+    end_m = re.search(r',\s*"(confidence|evidence)"', txt[start:])
+    end = start + end_m.start() if end_m else len(txt)
+    pos, total, used = 0, 0.0, False
+    for tok, lp in tokens:
+        a, b = pos, pos + len(tok)
+        pos = b
+        if b > start and a < end and tok.strip(' "[],'):
+            total += lp
+            used = True
+    return round(min(1.0, math.exp(total)), 4) if used else None
 
 
 class Oracle:
@@ -179,7 +249,10 @@ def make_provider(spec: str, sheets, detail="high"):
     if spec.startswith("simulated:"):
         return Simulated(spec.split(":", 1)[1], sheets)
     if spec.startswith("azure:"):
-        return Azure(spec.split(":", 1)[1], detail=detail)
+        dep, _, variant = spec.split(":", 1)[1].partition("@")
+        if variant not in ("", "low", "tiles"):
+            raise ValueError(f"unknown variant @{variant} (use @low or @tiles)")
+        return Azure(dep, detail="low" if variant == "low" else detail, tiles=variant == "tiles")
     raise ValueError(f"unknown model spec {spec!r} (use azure:<deployment>, oracle or random)")
 
 
@@ -210,11 +283,13 @@ def load_jsonl(path):
 
 
 def run(data_dir: str, model: str, out_dir: str, text_only=False, limit=None, workers=4,
-        detail="high", families=None, seed=0) -> str:
+        detail="high", families=None, seed=0, dials=None) -> str:
     tasks = load_jsonl(os.path.join(data_dir, "tasks.jsonl"))
     sheets = load_jsonl(os.path.join(data_dir, "sheets.jsonl"))
     if families:
         tasks = [t for t in tasks if t["family"] in families]
+    if dials:
+        tasks = [t for t in tasks if t.get("sweep_dial") in dials]
     if limit:
         rng = random.Random(seed)
         rng.shuffle(tasks)
@@ -222,7 +297,7 @@ def run(data_dir: str, model: str, out_dir: str, text_only=False, limit=None, wo
     provider = make_provider(model, sheets, detail)
     os.makedirs(out_dir, exist_ok=True)
     mode = "text_only" if text_only else "image"
-    safe = model.replace(":", "_").replace("/", "_")
+    safe = model.replace(":", "_").replace("/", "_").replace("@", "_")
     path = os.path.join(out_dir, f"{safe}__{mode}.jsonl")
     done = set()
     if os.path.exists(path):
