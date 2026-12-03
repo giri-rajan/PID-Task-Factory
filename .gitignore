@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+results/
+data/levels/
+data/sweeps/
+data/full/
+app/data/
+data/quick/
+.playwright-mcp/

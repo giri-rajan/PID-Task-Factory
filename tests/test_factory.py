@@ -1,0 +1,103 @@
+"""End-to-end checks for the task factory. Run: python -m unittest discover tests"""
+import json
+import os
+import shutil
+import tempfile
+import unittest
+
+from pidfactory.dials import LEVELS
+from pidfactory.factory import build, suite_groups
+from pidfactory.harness import load_jsonl, parse_reply, run
+from pidfactory.report import markdown
+from pidfactory.score import score_one, score_run
+
+
+def _small_levels(n=1):
+    return suite_groups("levels", n)
+
+
+def _small_sweeps():
+    # first value of two sweeps is enough to exercise the no-levels path
+    groups = suite_groups("sweeps", 1)
+    return groups[:2]
+
+
+class FactoryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="pidtf-test-")
+        cls.levels = os.path.join(cls.tmp, "levels")
+        cls.sweeps = os.path.join(cls.tmp, "sweeps")
+        cls.manifest = build(cls.levels, _small_levels(), per_family=2, base_seed="unit")
+        build(cls.sweeps, _small_sweeps(), per_family=2, base_seed="unit")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    # ---------------------------------------------------------------- generation
+    def test_every_level_has_sheets_and_images(self):
+        sheets = load_jsonl(os.path.join(self.levels, "sheets.jsonl"))
+        self.assertEqual({s["level"] for s in sheets}, set(LEVELS))
+        for s in sheets:
+            self.assertTrue(os.path.exists(os.path.join(self.levels, s["image"])), s["image"])
+
+    def test_tasks_reference_existing_sheets(self):
+        sheet_ids = {s["sheet_id"] for s in load_jsonl(os.path.join(self.levels, "sheets.jsonl"))}
+        tasks = load_jsonl(os.path.join(self.levels, "tasks.jsonl"))
+        self.assertTrue(tasks)
+        self.assertEqual(len({t["id"] for t in tasks}), len(tasks), "task ids must be unique")
+        for t in tasks:
+            self.assertIn(t["sheet_id"], sheet_ids)
+
+    def test_same_seed_same_suite(self):
+        again = os.path.join(self.tmp, "levels-again")
+        build(again, _small_levels(), per_family=2, base_seed="unit")
+        a = load_jsonl(os.path.join(self.levels, "tasks.jsonl"))
+        b = load_jsonl(os.path.join(again, "tasks.jsonl"))
+        self.assertEqual(a, b)
+
+    # ---------------------------------------------------------------- scoring
+    def test_oracle_scores_perfectly(self):
+        res = os.path.join(self.tmp, "res-levels")
+        run(self.levels, "oracle", res, workers=2)
+        rep = score_run(self.levels, res)
+        s = rep["runs"]["oracle__image"]
+        self.assertEqual(s["accuracy"], 1.0)
+        self.assertEqual(s["risk_weighted_accuracy"], 1.0)
+        self.assertEqual(s["trust_envelope"]["max_safe_level"]["ALL"], max(LEVELS))
+
+    def test_sweeps_have_no_trust_envelope(self):
+        res = os.path.join(self.tmp, "res-sweeps")
+        run(self.sweeps, "oracle", res, workers=2)
+        rep = score_run(self.sweeps, res)
+        self.assertIsNone(rep["runs"]["oracle__image"]["trust_envelope"]["max_safe_level"])
+        self.assertNotIn("Trust envelope", markdown(rep))
+
+    def test_score_one_answer_types(self):
+        t = {"id": "x", "answer_type": "int", "answer": 4, "evidence": []}
+        self.assertTrue(score_one(t, {"answer": "4 valves"})["correct"])
+        self.assertFalse(score_one(t, {"answer": 3})["correct"])
+        t = {"id": "x", "answer_type": "yesno", "answer": "no", "evidence": []}
+        self.assertTrue(score_one(t, {"answer": "No, they only cross"})["correct"])
+        t = {"id": "x", "answer_type": "tagset", "answer": ["HV-101", "HV-102"], "evidence": []}
+        r = score_one(t, {"answer": "hv-102, HV-101"})
+        self.assertTrue(r["correct"])
+        r = score_one(t, {"answer": "HV-101"})
+        self.assertFalse(r["correct"])
+        self.assertAlmostEqual(r["partial"], 2 / 3, places=3)
+        t = {"id": "x", "answer_type": "tag", "answer": "ABSENT", "evidence": []}
+        self.assertTrue(score_one(t, {"answer": "Not shown on the drawing"})["correct"])
+        self.assertFalse(score_one(t, {"answer": "P-101"})["correct"])
+
+    def test_parse_reply(self):
+        d = parse_reply('Sure: {"answer": "P-101", "confidence": 1.7, "evidence": "P-101"}')
+        self.assertEqual(d["answer"], "P-101")
+        self.assertEqual(d["confidence"], 1.0)
+        self.assertEqual(d["evidence"], ["P-101"])
+        self.assertTrue(parse_reply("")["parse_error"])
+        self.assertTrue(parse_reply("no json here")["parse_error"])
+
+
+if __name__ == "__main__":
+    unittest.main()
