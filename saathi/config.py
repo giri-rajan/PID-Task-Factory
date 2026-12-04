@@ -28,6 +28,7 @@ TTS_CHECK_MODEL = env("SAATHI_TTS_CHECK_MODEL", "gemini-2.5-pro-tts")
 STORE = env("SAATHI_STORE", "local")            # "local" or "google"
 LOCAL_DIR = env("SAATHI_LOCAL_DIR", ".saathi")
 BUCKET = env("SAATHI_BUCKET", "")
+BENCH_JOB = env("SAATHI_BENCH_JOB", "")         # Cloud Run Job that runs benchmarks (else: in process)
 BQ_DATASET = env("SAATHI_BQ_DATASET", "saathi")
 SEARCH_DATASTORE = env("SAATHI_SEARCH_DATASTORE", "")
 CHAT_SPACE = env("SAATHI_CHAT_SPACE", "")

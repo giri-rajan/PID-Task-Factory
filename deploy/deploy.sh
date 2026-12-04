@@ -53,7 +53,7 @@ BUILD=$(mktemp)
 printf 'steps:\n- name: gcr.io/cloud-builders/docker\n  args: [build, -f, deploy/Dockerfile, -t, "%s", .]\nimages: ["%s"]\n' "$IMAGE" "$IMAGE" > "$BUILD"
 gc builds submit --region "$REGION" --config "$BUILD" .
 
-ENVS="GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,SAATHI_BUCKET=$BUCKET,SAATHI_STORE=google"
+ENVS="GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,SAATHI_BUCKET=$BUCKET,SAATHI_STORE=google,SAATHI_BENCH_JOB=pidfactory-bench"
 ENVS="$ENVS,SAATHI_CHAT_SPACE=${CHAT_SPACE:-},SAATHI_SEARCH_DATASTORE=${SEARCH_DATASTORE:-},SAATHI_SCHEDULER_SA=$SCHED_SA"
 
 echo "== gateway (Cloud Run service; WebSockets need a long request timeout)"
@@ -67,8 +67,9 @@ gc run services update saathi-gateway --region "$REGION" \
 echo "== jobs (benchmark, voice factory, ingest)"
 for j in pidfactory-bench voicefactory saathi-ingest; do
   mod=$( [ "$j" = pidfactory-bench ] && echo pidfactory || ([ "$j" = voicefactory ] && echo voicefactory || echo saathi) )
+  if [ "$j" = pidfactory-bench ]; then cmd=(--command bench); else cmd=(--command job --args "$mod"); fi
   gc run jobs deploy "$j" --image "$IMAGE" --region "$REGION" --service-account "$JOB_SA" \
-    --set-env-vars "$ENVS" --command job --args "$mod" --task-timeout 6h --max-retries 0 --cpu 2 --memory 4Gi
+    --set-env-vars "$ENVS" "${cmd[@]}" --task-timeout 6h --max-retries 1 --cpu 2 --memory 4Gi
 done
 
 echo "== approver timeout: Cloud Scheduler every 5 minutes"

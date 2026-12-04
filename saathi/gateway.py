@@ -22,7 +22,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import actions, config, drawings, events, workflow
@@ -216,31 +216,40 @@ async def start_run(request: Request):
         raise HTTPException(400, "no models")
     levels = body.get("levels")
     run = {"id": rid, "status": "queued", "models": models, "data": data, "done": 0, "total": 0, "started": time.time(),
-           "where": "Cloud Run Jobs" if config.STORE == "google" else "this machine"}
+           "where": "Cloud Run Jobs" if config.BENCH_JOB else "this machine"}
     _runs[rid] = run
-    if config.STORE == "google":
-        # Cloud Run Job 'pidfactory-bench' (deploy/), one execution per request
-        import google.auth
+    if config.BENCH_JOB:
+        busy = await asyncio.to_thread(_running_executions, data)
+        if busy:
+            raise HTTPException(409, f"a benchmark on {data} is already running ({', '.join(busy)}); "
+                                     "two runs on one suite would overwrite each other's answers")
+        # one Cloud Run Job execution per request (deploy/bench.sh): resumes from Cloud Storage,
+        # pushes answers every minute, then scores and pushes the report and the app bundle
         from google.auth.transport.requests import AuthorizedSession
-        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
-        args = ["run", "--data", data, "--models", ",".join(models)] + (["--limit", str(body["limit"])] if body.get("limit") else []) \
+        tasks = _load_tasks(data, levels)
+        run["total"] = min(len(tasks), body.get("limit") or len(tasks)) * len(models)
+        args = ["--data", data, "--models", ",".join(models), "--workers", str(body.get("workers", 8))] \
+            + (["--limit", str(body["limit"])] if body.get("limit") else []) \
             + (["--levels", ",".join(map(str, levels))] if levels else []) + (["--text-only"] if body.get("text_only") else [])
         url = (f"https://run.googleapis.com/v2/projects/{config.PROJECT}/locations/{config.LOCATION}/jobs/"
-               f"pidfactory-bench:run")
-        r = AuthorizedSession(creds).post(url, json={"overrides": {"containerOverrides": [{"args": args}]}}, timeout=30)
-        run.update(status="running" if r.ok else "failed", where="Cloud Run Jobs", operation=r.json().get("name"))
+               f"{config.BENCH_JOB}:run")
+        r = await asyncio.to_thread(lambda: AuthorizedSession(_creds()).post(
+            url, json={"overrides": {"containerOverrides": [{"args": args}]}}, timeout=30))
+        meta = (r.json().get("metadata") or {}) if r.ok else {}
+        run.update(status="running" if r.ok else "failed", execution=meta.get("name"),
+                   error=None if r.ok else r.text[:300])
         return run
 
     def work():
-        from pidfactory.harness import load_jsonl, run as hrun
-        tasks = load_jsonl(os.path.join(data, "tasks.jsonl"))
-        if levels:
-            tasks = [t for t in tasks if t.get("level") in levels]
+        from pidfactory.harness import run as hrun
+        tasks = _load_tasks(data, levels)
         run["total"] = min(len(tasks), body.get("limit") or len(tasks)) * len(models)
         run["status"] = "running"
         for m in models:
             hrun(data, m, os.path.join("results", os.path.basename(data)), False, body.get("limit"), 4,
                  body.get("detail", "high"), levels=levels)
+        run["status"] = "scoring"
+        _score_suite(data)
         run["status"] = "done"
 
     async def bg():
@@ -252,22 +261,126 @@ async def start_run(request: Request):
     return run
 
 
+def _load_tasks(data, levels):
+    from pidfactory.harness import load_jsonl
+    tasks = load_jsonl(os.path.join(data, "tasks.jsonl"))
+    return [t for t in tasks if t.get("level") in levels] if levels else tasks
+
+
+def _score_suite(data):
+    """Score a suite in process (report.json, report.md, charts) and refresh the app bundle."""
+    from pidfactory.appdata import export
+    from pidfactory.report import charts, markdown
+    from pidfactory.score import score_run
+    res = os.path.join("results", os.path.basename(data))
+    rep = score_run(data, res, os.path.join(res, "report.json"), 0.8)
+    rep["threshold"] = 0.8
+    charts(rep, os.path.join(res, "charts"))
+    with open(os.path.join(res, "report.md"), "w", encoding="utf-8") as f:
+        f.write(markdown(rep))
+    export([(d, os.path.join("results", os.path.basename(d))) for d in ("data/levels", "data/sweeps")
+            if os.path.isdir(d)], threshold=0.8)
+
+
+def _running_executions(data: str) -> list[str]:
+    """Unfinished executions of the benchmark job on this suite (any client may have started them)."""
+    from google.auth.transport.requests import AuthorizedSession
+    url = (f"https://run.googleapis.com/v2/projects/{config.PROJECT}/locations/{config.LOCATION}/jobs/"
+           f"{config.BENCH_JOB}/executions")
+    r = AuthorizedSession(_creds()).get(url, timeout=15)
+    busy = []
+    for ex in (r.json().get("executions") or []) if r.ok else []:
+        if ex.get("completionTime"):
+            continue
+        args = ((ex.get("template") or {}).get("containers") or [{}])[0].get("args") or []
+        if data in args:
+            busy.append(ex["name"].rsplit("/", 1)[-1])
+    return busy
+
+
+def _creds():
+    import google.auth
+    creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    return creds
+
+
+def _answers_path(run, m):
+    safe = m.replace(":", "_").replace("/", "_").replace("@", "_")
+    return f"results/{os.path.basename(run['data'])}/{safe}__image.jsonl"
+
+
 @app.get("/api/runs/{rid}")
-def run_status(rid: str):
+async def run_status(rid: str):
     run = _runs.get(rid)
     if run is None:
         raise HTTPException(404)
     if run["where"] == "this machine":
-        res = os.path.join("results", os.path.basename(run["data"]))
         done = 0
         for m in run["models"]:
-            safe = m.replace(":", "_").replace("/", "_").replace("@", "_")
-            path = os.path.join(res, f"{safe}__image.jsonl")
+            path = _answers_path(run, m)
             if os.path.exists(path):
                 with open(path, encoding="utf-8") as f:
                     done += sum(1 for _ in f)
         run["done"] = min(done, run["total"]) if run["total"] else done
+    elif run.get("execution") and run["status"] in ("running", "scoring"):
+        from google.auth.transport.requests import AuthorizedSession
+        from .sync import count_lines
+
+        def poll():
+            ex = AuthorizedSession(_creds()).get(f"https://run.googleapis.com/v2/{run['execution']}", timeout=15).json()
+            done = sum(count_lines(_answers_path(run, m)) for m in run["models"])
+            return ex, done
+        ex, done = await asyncio.to_thread(poll)
+        run["done"] = min(done, run["total"]) if run["total"] else done
+        if ex.get("succeededCount"):
+            run["status"] = "done"
+        elif ex.get("failedCount") or ex.get("cancelledCount"):
+            run["status"] = "failed"
+        run["console"] = (f"https://console.cloud.google.com/run/jobs/executions/details/{config.LOCATION}/"
+                          f"{run['execution'].rsplit('/', 1)[-1]}?project={config.PROJECT}")
     return run
+
+
+@app.get("/api/results/files")
+def result_files(prefix: str = "results/"):
+    """Every stored result file (answers, scored runs, reports, charts) with a download link."""
+    from .sync import list_files
+    if not prefix.startswith(("results/", "runs/")):
+        raise HTTPException(400, "prefix must start with results/ or runs/")
+    files = list_files(prefix)
+    if not files:   # no bucket: list the local folder
+        for root, _, names in os.walk(prefix.rstrip("/") or "results"):
+            for n in names:
+                p = os.path.join(root, n).replace(os.sep, "/")
+                files.append({"path": p, "bytes": os.path.getsize(p)})
+    for f in files:
+        f["url"] = f"/api/results/files/{f['path']}"
+    return {"bucket": config.BUCKET or None, "files": sorted(files, key=lambda f: f["path"])}
+
+
+@app.get("/api/results/files/{path:path}")
+def result_file(path: str):
+    if not path.startswith(("results/", "runs/")) or ".." in path.split("/"):
+        raise HTTPException(400)
+    from .sync import open_blob
+    media = {".json": "application/json", ".md": "text/markdown; charset=utf-8", ".png": "image/png"}.get(
+        os.path.splitext(path)[1], "application/x-ndjson" if path.endswith(".jsonl") else "application/octet-stream")
+    got = open_blob(path)
+    if got is not None:
+        stream, size = got
+        return StreamingResponse(stream, media_type=media, headers={
+            "Content-Length": str(size), "Content-Disposition": f'inline; filename="{os.path.basename(path)}"'})
+    if os.path.isfile(path):
+        return FileResponse(path, media_type=media)
+    raise HTTPException(404)
+
+
+@app.get("/data/bundle.json")
+def app_bundle():
+    """The workspace screens' data: the newest bundle a benchmark job pushed, else the built-in one."""
+    from .sync import bundle_path
+    p = bundle_path() or os.path.join(APP_DIR, "data", "bundle.json")
+    return FileResponse(p, media_type="application/json", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/chat/outbox")

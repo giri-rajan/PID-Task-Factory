@@ -9,7 +9,9 @@ COPY saathi saathi
 COPY voicefactory voicefactory
 COPY app app
 COPY data/levels data/levels
+COPY data/sweeps data/sweeps
 COPY data/demo data/demo
 COPY deploy/job.sh /usr/local/bin/job
+COPY deploy/bench.sh /usr/local/bin/bench
 # Service: the gateway. Jobs override the command with `job <module> <args>`.
 CMD exec uvicorn saathi.gateway:app --host 0.0.0.0 --port ${PORT:-8080} --ws-ping-interval 20

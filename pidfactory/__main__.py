@@ -99,9 +99,9 @@ def main():
     elif a.cmd == "run" and a.cloud:
         import shlex
         import subprocess
-        args = [x for x in sys.argv[2:] if x != "--cloud"]
-        cmd = ["gcloud", "run", "jobs", "execute", "pidfactory-bench", "--region",
-               os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"), "--args", ",".join(["run"] + args)]
+        args = [x for x in sys.argv[2:] if x != "--cloud"]   # deploy/bench.sh takes the run arguments
+        cmd = ["gcloud", "run", "jobs", "execute", os.environ.get("SAATHI_BENCH_JOB", "pidfactory-bench"),
+               "--region", os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"), "--args", ",".join(args)]
         print("$", shlex.join(cmd))
         subprocess.run(cmd, check=True)
     elif a.cmd == "extract-score":
