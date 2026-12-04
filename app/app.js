@@ -98,6 +98,8 @@
       return `${n} · high detail`;
     }
     if (b === "random") return "Random guess";
+    if (b === "template") return "Wording only";
+    if (b === "human") return "Human reader (40 tasks)";
     if (b === "oracle") return "Oracle";
     if (b.startsWith("simulated_")) return `Simulated ${b.slice(10)}`;
     return b;
@@ -105,7 +107,7 @@
   function modelKind(key) {
     const b = key.replace(/__(image|text_only)$/, "");
     if (S.bundle.simulated_runs.some((r) => r.startsWith(b))) return "sim";
-    if (b === "random" || b === "oracle") return "base";
+    if (b === "random" || b === "oracle" || b === "template" || b === "human") return "base";
     return "real";
   }
   function collectModels() {
@@ -175,7 +177,8 @@
   function viewBoard() {
     const [lname, lsu] = levelsSuite();
     if (!lsu || !lsu.report) return viewNoData();
-    const models = S.models.filter((m) => runOf(lsu, m.key));
+    // the human check has 8 tasks per level, far too few for per-family cells: chart only
+    const models = S.models.filter((m) => runOf(lsu, m.key) && !m.key.startsWith("human"));
     const wrap = h("div", null, header("Which model can you trust, and for what?",
       `Each card shows where a model stays at or above ${pct(S.threshold)} accuracy as P&ID sheets get denser, smaller and noisier (levels L1 to L5). A closed valve marks where trust ends.`));
     const grid = h("div", { class: "models" });

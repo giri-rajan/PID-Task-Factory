@@ -63,6 +63,15 @@ def main():
     va.add_argument("--out", default="samples/VALIDATION.md")
     va.add_argument("--no-tests", action="store_true")
 
+    au = sub.add_parser("audit", help="export a human reading check (HTML) at the size the model sees")
+    au.add_argument("--data", required=True)
+    au.add_argument("--out", default="audit")
+    au.add_argument("--per-level", type=int, default=8)
+    aus = sub.add_parser("audit-score", help="score a human's downloaded answers as run 'human'")
+    aus.add_argument("--data", required=True)
+    aus.add_argument("--answers", required=True)
+    aus.add_argument("--results", default=None)
+
     sv = sub.add_parser("serve", help="run the web app locally with live generation")
     sv.add_argument("--port", type=int, default=8765)
     sv.add_argument("--host", default="127.0.0.1")
@@ -122,6 +131,14 @@ def main():
                 out.append((d, r or os.path.join("results", os.path.basename(d.rstrip("/")))))
             return out
         print("wrote", write_validation(_pairs(a.suite), _pairs(a.old), a.out, not a.no_tests))
+    elif a.cmd == "audit":
+        from .audit import export_audit
+        print("wrote", export_audit(a.data, a.out, a.per_level))
+    elif a.cmd == "audit-score":
+        from .audit import score_audit
+        res = a.results or os.path.join("results", os.path.basename(a.data.rstrip("/")))
+        for lv, r in score_audit(a.data, a.answers, res).items():
+            print(f"L{lv}: {r['correct']}/{r['n']} correct ({r['accuracy']:.0%})")
     elif a.cmd == "serve":
         from .server import serve
         serve(a.port, a.host)

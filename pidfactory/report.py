@@ -32,7 +32,8 @@ def run_label(key: str) -> str:
         else:
             name += ", high detail"
     else:
-        name = {"oracle": "Oracle", "random": "Random guess"}.get(base, base)
+        name = {"oracle": "Oracle", "random": "Random guess", "template": "Wording only (template)",
+                "human": "Human reader"}.get(base, base)
     return name + (" (no image)" if mode == "text_only" else "")
 
 
