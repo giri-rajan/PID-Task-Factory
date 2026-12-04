@@ -234,7 +234,8 @@ def _ece(rows, bins=10, key="confidence"):
     return round(tot, 4)
 
 
-def summarize(tasks: dict, scored: list[dict], threshold=0.8, sheets: dict | None = None, variant="high") -> dict:
+def summarize(tasks: dict, scored: list[dict], threshold=0.8, sheets: dict | None = None, variant="high",
+              suite_levels: set | None = None) -> dict:
     rows = []
     for s in scored:
         t = tasks[s["task_id"]]
@@ -330,8 +331,12 @@ def summarize(tasks: dict, scored: list[dict], threshold=0.8, sheets: dict | Non
             else:
                 break
         env[f] = best
-    # a suite without difficulty levels (e.g. one-dial sweeps) has no envelope: report null, not L0
-    out["trust_envelope"] = {"threshold": threshold, "max_safe_level": env if by_lvl else None}
+    # no envelope (null, not L0) for a suite without levels (one-dial sweeps), or for a run that
+    # skipped some of the suite's levels (e.g. an L4-L5-only experiment): untested levels
+    # would otherwise be skipped over and read as trusted
+    covered = bool(by_lvl) and (suite_levels is None or set(by_lvl) >= set(suite_levels))
+    out["trust_envelope"] = {"threshold": threshold, "max_safe_level": env if covered else None,
+                             "levels_run": sorted(by_lvl)}
     return out
 
 
@@ -339,6 +344,7 @@ def score_run(data_dir: str, results_dir: str, out_path: str | None = None, thre
     tasks = {t["id"]: t for t in load_jsonl(os.path.join(data_dir, "tasks.jsonl"))}
     sheets = {s["sheet_id"]: s for s in load_jsonl(os.path.join(data_dir, "sheets.jsonl"))}
     report = {"data": data_dir, "runs": {}}
+    suite_levels = {t["level"] for t in tasks.values() if t.get("level") is not None}
     files = sorted(f for f in os.listdir(results_dir) if f.endswith(".jsonl"))
     for fn in files:
         replies = load_jsonl(os.path.join(results_dir, fn))
@@ -346,7 +352,7 @@ def score_run(data_dir: str, results_dir: str, out_path: str | None = None, thre
                   for r in replies if r["task_id"] in tasks]
         key = fn[:-6]
         variant = run_variant(key)
-        report["runs"][key] = summarize(tasks, scored, threshold, sheets, variant)
+        report["runs"][key] = summarize(tasks, scored, threshold, sheets, variant, suite_levels)
         with open(os.path.join(results_dir, key + ".scored.json"), "w", encoding="utf-8") as f:
             json.dump(scored, f)
     # vision gain = image accuracy - text_only accuracy, per model and family

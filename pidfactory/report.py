@@ -73,7 +73,7 @@ def charts(report: dict, out_dir: str) -> list[str]:
 
     # 1. accuracy vs difficulty level, with 95% intervals
     if any(s["by_level"] for s in runs.values()):
-        fig, ax = plt.subplots(figsize=(7.5, 4.4))
+        fig, ax = plt.subplots(figsize=(7.5, 5.0))
         for i, (k, s) in enumerate(runs.items()):
             lv = sorted(s["by_level"], key=int)
             if not lv:
@@ -86,7 +86,7 @@ def charts(report: dict, out_dir: str) -> list[str]:
         ax.set(xlabel="Difficulty level", ylabel="Accuracy (95% interval)", ylim=(0, 1.02),
                title="Accuracy vs sheet difficulty")
         ax.set_xticks([1, 2, 3, 4, 5])
-        ax.legend(frameon=False, fontsize=8)
+        ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
         _style(ax)
         _save(fig, out_dir, "accuracy_by_level.png", made)
 

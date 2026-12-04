@@ -1,0 +1,606 @@
+{
+  "generator_version": "0.2.0",
+  "base_seed": "pidtf",
+  "sheets": 257,
+  "twin_sheets": 65,
+  "tasks": 3190,
+  "tasks_by_family": {
+    "count": 384,
+    "tag_lookup": 342,
+    "flow_path": 644,
+    "next_equipment": 384,
+    "loop_measured": 332,
+    "isolation": 384,
+    "absent": 384,
+    "line_connected": 336
+  },
+  "yes_no_balance": {
+    "flow_path": {
+      "yes": 322,
+      "no": 322
+    },
+    "line_connected": {
+      "yes": 168,
+      "no": 168
+    }
+  },
+  "rejected_sheets": {},
+  "groups": [
+    {
+      "group": "S-rows-2",
+      "sweep_dial": "rows",
+      "sweep_value": 2,
+      "dials": {
+        "rows": 2,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rows-3",
+      "sweep_dial": "rows",
+      "sweep_value": 3,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rows-4",
+      "sweep_dial": "rows",
+      "sweep_value": 4,
+      "dials": {
+        "rows": 4,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rows-5",
+      "sweep_dial": "rows",
+      "sweep_value": 5,
+      "dials": {
+        "rows": 5,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rows-6",
+      "sweep_dial": "rows",
+      "sweep_value": 6,
+      "dials": {
+        "rows": 6,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-transfer_lines-0",
+      "sweep_dial": "transfer_lines",
+      "sweep_value": 0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 0,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-transfer_lines-1",
+      "sweep_dial": "transfer_lines",
+      "sweep_value": 1,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-transfer_lines-2",
+      "sweep_dial": "transfer_lines",
+      "sweep_value": 2,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 2,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-transfer_lines-4",
+      "sweep_dial": "transfer_lines",
+      "sweep_value": 4,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 4,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-transfer_lines-6",
+      "sweep_dial": "transfer_lines",
+      "sweep_value": 6,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 6,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-tag_font_px-18",
+      "sweep_dial": "tag_font_px",
+      "sweep_value": 18,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 18,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-tag_font_px-15",
+      "sweep_dial": "tag_font_px",
+      "sweep_value": 15,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 15,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-tag_font_px-12",
+      "sweep_dial": "tag_font_px",
+      "sweep_value": 12,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 12,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-tag_font_px-10",
+      "sweep_dial": "tag_font_px",
+      "sweep_value": 10,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 10,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-tag_font_px-8",
+      "sweep_dial": "tag_font_px",
+      "sweep_value": 8,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 8,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-resolution-1.0",
+      "sweep_dial": "resolution",
+      "sweep_value": 1.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 1.0,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-resolution-0.8",
+      "sweep_dial": "resolution",
+      "sweep_value": 0.8,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.8,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-resolution-0.6",
+      "sweep_dial": "resolution",
+      "sweep_value": 0.6,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.6,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-resolution-0.45",
+      "sweep_dial": "resolution",
+      "sweep_value": 0.45,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.45,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-resolution-0.35",
+      "sweep_dial": "resolution",
+      "sweep_value": 0.35,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.35,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-noise-0.0",
+      "sweep_dial": "noise",
+      "sweep_value": 0.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-noise-0.25",
+      "sweep_dial": "noise",
+      "sweep_value": 0.25,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.25,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-noise-0.5",
+      "sweep_dial": "noise",
+      "sweep_value": 0.5,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.5,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-noise-0.75",
+      "sweep_dial": "noise",
+      "sweep_value": 0.75,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.75,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-noise-1.0",
+      "sweep_dial": "noise",
+      "sweep_value": 1.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 1.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rotation_deg-0.0",
+      "sweep_dial": "rotation_deg",
+      "sweep_value": 0.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rotation_deg-0.5",
+      "sweep_dial": "rotation_deg",
+      "sweep_value": 0.5,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.5
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rotation_deg-1.0",
+      "sweep_dial": "rotation_deg",
+      "sweep_value": 1.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 1.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rotation_deg-2.0",
+      "sweep_dial": "rotation_deg",
+      "sweep_value": 2.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 2.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-rotation_deg-3.0",
+      "sweep_dial": "rotation_deg",
+      "sweep_value": 3.0,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 3.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-crossing_style-hop",
+      "sweep_dial": "crossing_style",
+      "sweep_value": "hop",
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    },
+    {
+      "group": "S-crossing_style-plain",
+      "sweep_dial": "crossing_style",
+      "sweep_value": "plain",
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "plain",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 6
+    }
+  ]
+}

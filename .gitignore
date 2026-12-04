@@ -1,7 +1,14 @@
 .env
 .venv/
 __pycache__/
-results/
+results/*
+!results/levels/
+!results/sweeps/
+results/levels/*
+results/sweeps/*
+!results/levels/*.jsonl
+!results/sweeps/*.jsonl
+audit/human_answers*.json
 data/levels/
 data/sweeps/
 data/full/

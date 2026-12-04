@@ -1,0 +1,282 @@
+{
+  "sheet_id": "L1-001",
+  "level": 1,
+  "dials": {
+    "rows": 2,
+    "max_equipment_per_row": 2,
+    "control_station_prob": 0.6,
+    "transfer_lines": 0,
+    "gauge_prob": 0.2,
+    "tag_font_px": 18,
+    "crossing_style": "hop",
+    "resolution": 1.0,
+    "noise": 0.0,
+    "rotation_deg": 0.0
+  },
+  "seed": 1105606016,
+  "twin_of": null,
+  "flipped_line": null,
+  "questions": [
+    {
+      "id": "L1-001-q00",
+      "family": "count",
+      "question": "How many pumps are on this drawing?",
+      "answer": 1,
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": 1,
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": 2,
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q01",
+      "family": "count",
+      "question": "How many instrument bubbles (circles with an instrument tag inside) are on this drawing?",
+      "answer": 4,
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": 6,
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.7584
+        },
+        "Wording only (template)": {
+          "answer": 2,
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q02",
+      "family": "tag_lookup",
+      "question": "What is the tag of the pump located on the process line that starts at the off-page connector labelled 'FROM G-49'?",
+      "answer": "P-102",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "P-102",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q03",
+      "family": "absent",
+      "question": "Following the flow arrows, which equipment item does pump P-104 discharge into first?",
+      "answer": "ABSENT",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "E-101",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9847
+        },
+        "Wording only (template)": {
+          "answer": "ABSENT",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q04",
+      "family": "absent",
+      "question": "Controller TIC-207 receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
+      "answer": "ABSENT",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "ABSENT",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.6889
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q06",
+      "family": "flow_path",
+      "question": "Following the flow arrows, can fluid flow from HV-415 to HV-417?",
+      "answer": "yes",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9997
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q07",
+      "family": "flow_path",
+      "question": "Following the flow arrows, can fluid flow from E-103 to HV-422?",
+      "answer": "no",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.998
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q08",
+      "family": "next_equipment",
+      "question": "Following the flow arrows from hand valve HV-415, which pump or equipment item (tag starting P-, T-, V- or E-) does the fluid reach first?",
+      "answer": "E-103",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "E-103",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.8807
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q09",
+      "family": "next_equipment",
+      "question": "Following the flow arrows, which equipment item does pump P-102 discharge into first?",
+      "answer": "E-101",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "E-101",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9929
+        },
+        "Wording only (template)": {
+          "answer": "ABSENT",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q10",
+      "family": "loop_measured",
+      "question": "Controller TIC-202 receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
+      "answer": "E-101",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "E-101",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9989
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q11",
+      "family": "loop_measured",
+      "question": "Controller TIC-205 receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
+      "answer": "E-103",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "E-103",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q12",
+      "family": "isolation",
+      "question": "To isolate TV-202 for maintenance, which manual hand valves (HV-...) must be closed so that it is cut off from every connected pipe? List all of them.",
+      "answer": [
+        "HV-406",
+        "HV-407"
+      ],
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": [
+            "HV-406",
+            "HV-407"
+          ],
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9984
+        },
+        "Wording only (template)": {
+          "answer": [],
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L1-001-q13",
+      "family": "isolation",
+      "question": "To isolate E-101 for maintenance, which manual hand valves (HV-...) must be closed so that it is cut off from every connected pipe? List all of them.",
+      "answer": [
+        "HV-407",
+        "HV-410",
+        "HV-413"
+      ],
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": [
+            "HV-406",
+            "HV-407",
+            "HV-413"
+          ],
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.7186
+        },
+        "Wording only (template)": {
+          "answer": [],
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    }
+  ]
+}

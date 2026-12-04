@@ -6,6 +6,10 @@ A generator of verifiable visual tasks on Piping & Instrumentation Diagrams (P&I
 harness that measures exactly where multimodal models stop being reliable.
 Built for the Innodata AI Hackathon 2026, Challenge 02 (Visual Task Factory).
 
+**Start here:** [technical explanation](docs/TECHNICAL.md) ·
+[validation log](samples/VALIDATION.md) · [levels report](samples/levels/report.md) ·
+[sweeps report](samples/sweeps/report.md) · [sample sheets with every model's answers](samples/levels/sheets/)
+
 ## Why this matters
 
 - P&IDs are a legally required basis for process safety studies (HAZOP/PHA, Management of
@@ -112,8 +116,9 @@ cp .env.example .env               # Windows: copy .env.example .env
 python -m pidfactory generate --suite levels --n 8 --out data/levels
 python -m pidfactory generate --suite sweeps --n 4 --out data/sweeps
 
-# 2. sanity check: oracle must score 100%, random gives the chance floor
-python -m pidfactory run   --data data/levels --models oracle,random
+# 2. sanity check: oracle must score 100%, random gives the chance floor, and template
+#    (question text only) must not beat the share of ABSENT answers
+python -m pidfactory run   --data data/levels --models oracle,random,template
 # 3. real models (Azure deployment names after "azure:")
 python -m pidfactory run   --data data/levels --models azure:gpt-4o,azure:gpt-4o-mini --text-only --workers 4
 #    same deployment, other setups: @low = image detail low, @tiles = drawing + 4 zoomed quarters
@@ -122,7 +127,13 @@ python -m pidfactory run   --data data/sweeps --models azure:gpt-4o@tiles --dial
 # 4. score + charts + markdown report
 python -m pidfactory score --data data/levels
 # 5. copy reports, charts and sample sheets with model replies into samples/ (kept in git)
-python -m pidfactory samples --suite data/levels --suite data/sweeps
+python -m pidfactory samples  --suite data/levels --suite data/sweeps
+# 6. validation log: baselines, rejections, balance, before/after checks, unit tests
+python -m pidfactory validate --suite data/levels --suite data/sweeps
+# 7. optional human check at the size the model sees: open audit/index.html, answer,
+#    download human_answers.json, then score it as run "human"
+python -m pidfactory audit --data data/levels --out audit
+python -m pidfactory audit-score --data data/levels --answers human_answers.json
 ```
 
 Outputs go to `results/<suite>/`: one JSONL per model and mode (cached, so re-running
@@ -179,7 +190,15 @@ pidfactory/
   render.py    symbol drawing, hops, arrows, scan degradation
   tasks.py     question families, computed answers, mirror twins
   factory.py   suite builder and integrity checks
-  harness.py   Azure OpenAI / oracle / random runners
-  score.py     metrics and trust envelope
+  harness.py   Azure OpenAI (high, low, tiles) / oracle / random / template runners
+  score.py     metrics, 95% intervals, token confidence, trust envelope
   report.py    charts and markdown
+  validate.py  samples/VALIDATION.md
+  samples.py   samples/ export
+  audit.py     human reading check
+  appdata.py   export for the web app; server.py serves it
+app/           static web app (no build step)
+docs/          TECHNICAL.md
+samples/       committed reports, charts, validation log, sample sheets
+tests/         unit tests (python -m unittest discover tests)
 ```

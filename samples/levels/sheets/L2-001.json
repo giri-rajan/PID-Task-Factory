@@ -1,0 +1,378 @@
+{
+  "sheet_id": "L2-001",
+  "level": 2,
+  "dials": {
+    "rows": 3,
+    "max_equipment_per_row": 2,
+    "control_station_prob": 0.6,
+    "transfer_lines": 1,
+    "gauge_prob": 0.4,
+    "tag_font_px": 16,
+    "crossing_style": "hop",
+    "resolution": 0.9,
+    "noise": 0.0,
+    "rotation_deg": 0.0
+  },
+  "seed": 196538774,
+  "twin_of": null,
+  "flipped_line": null,
+  "questions": [
+    {
+      "id": "L2-001-q00",
+      "family": "count",
+      "question": "How many control valves (valves with an actuator dome on top) are on this drawing?",
+      "answer": 6,
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": 6,
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.7775
+        },
+        "Wording only (template)": {
+          "answer": 2,
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q01",
+      "family": "count",
+      "question": "How many pumps are on this drawing?",
+      "answer": 3,
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": 3,
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": 2,
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q02",
+      "family": "tag_lookup",
+      "question": "What is the tag of the pump located on the process line that starts at the off-page connector labelled 'FROM E-77'?",
+      "answer": "P-102",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "P-102",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9999
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q03",
+      "family": "tag_lookup",
+      "question": "What is the tag of the pump located on the process line that starts at the off-page connector labelled 'FROM G-78'?",
+      "answer": "P-104",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "P-104",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q04",
+      "family": "line_connected",
+      "question": "Are the process line starting at 'FROM E-77' and the process line starting at 'FROM B-67' connected to each other by any pipe? (Pipes that merely cross without a junction dot are not connected.)",
+      "answer": "yes",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "yes",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9707
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q05",
+      "family": "line_connected",
+      "question": "Are the process line starting at 'FROM E-77' and the process line starting at 'FROM G-78' connected to each other by any pipe? (Pipes that merely cross without a junction dot are not connected.)",
+      "answer": "no",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q06",
+      "family": "flow_path",
+      "question": "Following the flow arrows, can fluid flow from HV-416 to HV-402?",
+      "answer": "yes",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.989
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q07",
+      "family": "flow_path",
+      "question": "Following the flow arrows, can fluid flow from FV-204 to P-104?",
+      "answer": "no",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9893
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q08",
+      "family": "next_equipment",
+      "question": "Following the flow arrows from hand valve HV-402, which pump or equipment item (tag starting P-, T-, V- or E-) does the fluid reach first?",
+      "answer": "V-101",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "V-101",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 1.0
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q09",
+      "family": "next_equipment",
+      "question": "Following the flow arrows from hand valve HV-438, which pump or equipment item (tag starting P-, T-, V- or E-) does the fluid reach first?",
+      "answer": "V-109",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "P-104",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.6139
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q10",
+      "family": "loop_measured",
+      "question": "Controller PIC-203 receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
+      "answer": "V-104",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "V-104",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9999
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q11",
+      "family": "loop_measured",
+      "question": "Controller LIC-206 receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
+      "answer": "V-107",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "V-107",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.6221
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q12",
+      "family": "isolation",
+      "question": "To isolate V-101 for maintenance, which manual hand valves (HV-...) must be closed so that it is cut off from every connected pipe? List all of them.",
+      "answer": [
+        "HV-402",
+        "HV-404",
+        "HV-408"
+      ],
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": [
+            "HV-402",
+            "HV-404"
+          ],
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9957
+        },
+        "Wording only (template)": {
+          "answer": [],
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q13",
+      "family": "isolation",
+      "question": "To isolate P-103 for maintenance, which manual hand valves (HV-...) must be closed so that it is cut off from every connected pipe? List all of them.",
+      "answer": [
+        "HV-416",
+        "HV-419",
+        "HV-450"
+      ],
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": [
+            "HV-416",
+            "HV-419",
+            "HV-450"
+          ],
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9947
+        },
+        "Wording only (template)": {
+          "answer": [],
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q14",
+      "family": "absent",
+      "question": "Controller PIC-209 receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
+      "answer": "ABSENT",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "V-109",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.8518
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q15",
+      "family": "absent",
+      "question": "Following the flow arrows from hand valve HV-417, which pump or equipment item (tag starting P-, T-, V- or E-) does the fluid reach first?",
+      "answer": "ABSENT",
+      "twin_pair": null,
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "P-103",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.7817
+        },
+        "Wording only (template)": {
+          "answer": "UNKNOWN",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q16",
+      "family": "flow_path",
+      "question": "Following the flow arrows, can fluid flow from HV-450 to V-101?",
+      "answer": "yes",
+      "twin_pair": "L2-001-pair0",
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.9914
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    },
+    {
+      "id": "L2-001-q17",
+      "family": "flow_path",
+      "question": "Following the flow arrows, can fluid flow from P-102 to HV-419?",
+      "answer": "no",
+      "twin_pair": "L2-001-pair1",
+      "model_replies": {
+        "gpt-4.1-mini, high detail": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": 0.988
+        },
+        "Wording only (template)": {
+          "answer": "no",
+          "stated_confidence": 1.0,
+          "answer_token_prob": null
+        }
+      }
+    }
+  ]
+}

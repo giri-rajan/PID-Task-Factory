@@ -1,0 +1,115 @@
+{
+  "generator_version": "0.2.0",
+  "base_seed": "pidtf",
+  "sheets": 106,
+  "twin_sheets": 26,
+  "tasks": 1319,
+  "tasks_by_family": {
+    "count": 160,
+    "tag_lookup": 145,
+    "absent": 160,
+    "flow_path": 264,
+    "next_equipment": 160,
+    "loop_measured": 152,
+    "isolation": 160,
+    "line_connected": 118
+  },
+  "yes_no_balance": {
+    "flow_path": {
+      "yes": 132,
+      "no": 132
+    },
+    "line_connected": {
+      "yes": 59,
+      "no": 59
+    }
+  },
+  "rejected_sheets": {},
+  "groups": [
+    {
+      "group": "L1",
+      "level": 1,
+      "dials": {
+        "rows": 2,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 0,
+        "gauge_prob": 0.2,
+        "tag_font_px": 18,
+        "crossing_style": "hop",
+        "resolution": 1.0,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 16
+    },
+    {
+      "group": "L2",
+      "level": 2,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 0.4,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 16
+    },
+    {
+      "group": "L3",
+      "level": 3,
+      "dials": {
+        "rows": 4,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 2,
+        "gauge_prob": 0.5,
+        "tag_font_px": 14,
+        "crossing_style": "hop",
+        "resolution": 0.8,
+        "noise": 0.25,
+        "rotation_deg": 0.0
+      },
+      "sheets": 16
+    },
+    {
+      "group": "L4",
+      "level": 4,
+      "dials": {
+        "rows": 5,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 4,
+        "gauge_prob": 0.6,
+        "tag_font_px": 12,
+        "crossing_style": "plain",
+        "resolution": 0.8,
+        "noise": 0.5,
+        "rotation_deg": 0.8
+      },
+      "sheets": 16
+    },
+    {
+      "group": "L5",
+      "level": 5,
+      "dials": {
+        "rows": 6,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 6,
+        "gauge_prob": 0.7,
+        "tag_font_px": 11,
+        "crossing_style": "plain",
+        "resolution": 0.75,
+        "noise": 0.7,
+        "rotation_deg": 1.5
+      },
+      "sheets": 16
+    }
+  ]
+}

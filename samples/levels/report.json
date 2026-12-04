@@ -1,0 +1,3365 @@
+{
+  "data": "data/levels",
+  "runs": {
+    "azure_gpt-4.1-mini__image": {
+      "n": 1319,
+      "errors": 0,
+      "accuracy": 0.5474,
+      "partial_credit": 0.6401,
+      "grounded_accuracy": 0.5474,
+      "risk_weighted_accuracy": 0.5335,
+      "absent_recall": 0.2,
+      "false_abstain_rate": 0.0,
+      "hallucination_rate": 0.8,
+      "confident_wrong_rate": 0.4519,
+      "ece": 0.4518,
+      "accuracy_ci": [
+        0.5204,
+        0.5741
+      ],
+      "stated_conf_at_max": 0.9985,
+      "auroc_stated": 0.5017,
+      "token_conf_n": 1319,
+      "token_ece": 0.2593,
+      "token_confident_wrong_rate": 0.1941,
+      "token_auroc": 0.8267,
+      "token_reliability": [
+        {
+          "lo": 0.0,
+          "hi": 0.2,
+          "n": 52,
+          "conf": 0.1328,
+          "accuracy": 0.0
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 95,
+          "conf": 0.3077,
+          "accuracy": 0.0947
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.6,
+          "n": 146,
+          "conf": 0.505,
+          "accuracy": 0.2329
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.8,
+          "n": 153,
+          "conf": 0.6976,
+          "accuracy": 0.4052
+        },
+        {
+          "lo": 0.8,
+          "hi": 1.0,
+          "n": 873,
+          "conf": 0.9706,
+          "accuracy": 0.7068
+        }
+      ],
+      "token_mean_prob": 0.8067,
+      "yesno": {
+        "n": 382,
+        "said_no": 0.6335,
+        "true_no": 0.5,
+        "bias": 0.1335
+      },
+      "wrong_kind_rate": 0.0389,
+      "wrong_kind_n": 617,
+      "invented_tag_rate": 0.0631,
+      "twin_pairs": 52,
+      "twin_consistency": 0.1731,
+      "by_family": {
+        "absent": {
+          "n": 160,
+          "accuracy": 0.2,
+          "ci": [
+            0.1454,
+            0.2687
+          ],
+          "partial": 0.2
+        },
+        "count": {
+          "n": 160,
+          "accuracy": 0.2625,
+          "ci": [
+            0.2005,
+            0.3357
+          ],
+          "partial": 0.6989
+        },
+        "flow_path": {
+          "n": 264,
+          "accuracy": 0.6515,
+          "ci": [
+            0.5922,
+            0.7064
+          ],
+          "partial": 0.6515
+        },
+        "isolation": {
+          "n": 160,
+          "accuracy": 0.3812,
+          "ci": [
+            0.3096,
+            0.4585
+          ],
+          "partial": 0.7092
+        },
+        "line_connected": {
+          "n": 118,
+          "accuracy": 0.6525,
+          "ci": [
+            0.563,
+            0.7324
+          ],
+          "partial": 0.6525
+        },
+        "loop_measured": {
+          "n": 152,
+          "accuracy": 0.7763,
+          "ci": [
+            0.7037,
+            0.8353
+          ],
+          "partial": 0.7763
+        },
+        "next_equipment": {
+          "n": 160,
+          "accuracy": 0.6438,
+          "ci": [
+            0.567,
+            0.7138
+          ],
+          "partial": 0.6438
+        },
+        "tag_lookup": {
+          "n": 145,
+          "accuracy": 0.8069,
+          "ci": [
+            0.7351,
+            0.8629
+          ],
+          "partial": 0.8069
+        }
+      },
+      "by_level": {
+        "1": {
+          "n": 210,
+          "accuracy": 0.7333,
+          "ci": [
+            0.6697,
+            0.7886
+          ]
+        },
+        "2": {
+          "n": 275,
+          "accuracy": 0.6109,
+          "ci": [
+            0.5521,
+            0.6666
+          ]
+        },
+        "3": {
+          "n": 288,
+          "accuracy": 0.6007,
+          "ci": [
+            0.5432,
+            0.6556
+          ]
+        },
+        "4": {
+          "n": 278,
+          "accuracy": 0.5432,
+          "ci": [
+            0.4844,
+            0.6007
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 0.2836,
+          "ci": [
+            0.233,
+            0.3403
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|1": 0.5312,
+        "absent|2": 0.2188,
+        "absent|3": 0.2188,
+        "absent|4": 0.0312,
+        "absent|5": 0.0,
+        "count|1": 0.5,
+        "count|2": 0.375,
+        "count|3": 0.3125,
+        "count|4": 0.0938,
+        "count|5": 0.0312,
+        "flow_path|1": 0.7812,
+        "flow_path|2": 0.6071,
+        "flow_path|3": 0.6618,
+        "flow_path|4": 0.6786,
+        "flow_path|5": 0.5769,
+        "isolation|1": 0.6875,
+        "isolation|2": 0.4688,
+        "isolation|3": 0.3438,
+        "isolation|4": 0.3125,
+        "isolation|5": 0.0938,
+        "line_connected|2": 0.7188,
+        "line_connected|3": 0.5625,
+        "line_connected|4": 0.7333,
+        "line_connected|5": 0.5833,
+        "loop_measured|1": 0.84,
+        "loop_measured|2": 0.875,
+        "loop_measured|3": 0.871,
+        "loop_measured|4": 0.9688,
+        "loop_measured|5": 0.3438,
+        "next_equipment|1": 0.875,
+        "next_equipment|2": 0.6875,
+        "next_equipment|3": 0.8125,
+        "next_equipment|4": 0.5625,
+        "next_equipment|5": 0.2812,
+        "tag_lookup|1": 1.0,
+        "tag_lookup|2": 1.0,
+        "tag_lookup|3": 1.0,
+        "tag_lookup|4": 0.875,
+        "tag_lookup|5": 0.25
+      },
+      "by_family_level_ci": {
+        "absent|1": {
+          "n": 32,
+          "ci": [
+            0.3645,
+            0.6913
+          ]
+        },
+        "absent|2": {
+          "n": 32,
+          "ci": [
+            0.1102,
+            0.3876
+          ]
+        },
+        "absent|3": {
+          "n": 32,
+          "ci": [
+            0.1102,
+            0.3876
+          ]
+        },
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|1": {
+          "n": 32,
+          "ci": [
+            0.3363,
+            0.6637
+          ]
+        },
+        "count|2": {
+          "n": 32,
+          "ci": [
+            0.2293,
+            0.5475
+          ]
+        },
+        "count|3": {
+          "n": 32,
+          "ci": [
+            0.1795,
+            0.4857
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.0324,
+            0.2422
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "flow_path|1": {
+          "n": 32,
+          "ci": [
+            0.6124,
+            0.8898
+          ]
+        },
+        "flow_path|2": {
+          "n": 56,
+          "ci": [
+            0.4763,
+            0.7242
+          ]
+        },
+        "flow_path|3": {
+          "n": 68,
+          "ci": [
+            0.5434,
+            0.7629
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.5482,
+            0.786
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.4419,
+            0.7013
+          ]
+        },
+        "isolation|1": {
+          "n": 32,
+          "ci": [
+            0.5143,
+            0.8205
+          ]
+        },
+        "isolation|2": {
+          "n": 32,
+          "ci": [
+            0.3087,
+            0.6355
+          ]
+        },
+        "isolation|3": {
+          "n": 32,
+          "ci": [
+            0.2041,
+            0.5169
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.1795,
+            0.4857
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.0324,
+            0.2422
+          ]
+        },
+        "line_connected|2": {
+          "n": 32,
+          "ci": [
+            0.5463,
+            0.8444
+          ]
+        },
+        "line_connected|3": {
+          "n": 32,
+          "ci": [
+            0.3933,
+            0.7183
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.5555,
+            0.8582
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.3883,
+            0.7553
+          ]
+        },
+        "loop_measured|1": {
+          "n": 25,
+          "ci": [
+            0.6535,
+            0.936
+          ]
+        },
+        "loop_measured|2": {
+          "n": 32,
+          "ci": [
+            0.7193,
+            0.9503
+          ]
+        },
+        "loop_measured|3": {
+          "n": 31,
+          "ci": [
+            0.7115,
+            0.9487
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.8426,
+            0.9945
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.2041,
+            0.5169
+          ]
+        },
+        "next_equipment|1": {
+          "n": 32,
+          "ci": [
+            0.7193,
+            0.9503
+          ]
+        },
+        "next_equipment|2": {
+          "n": 32,
+          "ci": [
+            0.5143,
+            0.8205
+          ]
+        },
+        "next_equipment|3": {
+          "n": 32,
+          "ci": [
+            0.6469,
+            0.9111
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.3933,
+            0.7183
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.1556,
+            0.4537
+          ]
+        },
+        "tag_lookup|1": {
+          "n": 25,
+          "ci": [
+            0.8668,
+            1.0
+          ]
+        },
+        "tag_lookup|2": {
+          "n": 27,
+          "ci": [
+            0.8754,
+            1.0
+          ]
+        },
+        "tag_lookup|3": {
+          "n": 29,
+          "ci": [
+            0.883,
+            1.0
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.7193,
+            0.9503
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.1325,
+            0.4211
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "4-6": {
+          "n": 546,
+          "accuracy": 0.4158,
+          "ci": [
+            0.3751,
+            0.4575
+          ]
+        },
+        "8-10": {
+          "n": 288,
+          "accuracy": 0.6007,
+          "ci": [
+            0.5432,
+            0.6556
+          ]
+        },
+        "10-12": {
+          "n": 56,
+          "accuracy": 0.5893,
+          "ci": [
+            0.4588,
+            0.7083
+          ]
+        },
+        "12-16": {
+          "n": 246,
+          "accuracy": 0.6341,
+          "ci": [
+            0.5723,
+            0.6918
+          ]
+        },
+        "16+": {
+          "n": 183,
+          "accuracy": 0.7268,
+          "ci": [
+            0.658,
+            0.7862
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": {
+          "absent": 0,
+          "count": 0,
+          "flow_path": 0,
+          "isolation": 0,
+          "line_connected": 0,
+          "loop_measured": 4,
+          "next_equipment": 1,
+          "tag_lookup": 4,
+          "ALL": 0
+        },
+        "levels_run": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "azure_gpt-4.1-mini__text_only": {
+      "n": 1319,
+      "errors": 0,
+      "accuracy": 0.1213,
+      "partial_credit": 0.1213,
+      "grounded_accuracy": 0.0978,
+      "risk_weighted_accuracy": 0.1611,
+      "absent_recall": 1.0,
+      "false_abstain_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "confident_wrong_rate": 0.019,
+      "ece": 0.135,
+      "accuracy_ci": [
+        0.1048,
+        0.14
+      ],
+      "stated_conf_at_max": 0.0243,
+      "auroc_stated": 0.5111,
+      "token_conf_n": 1319,
+      "token_ece": 0.8787,
+      "token_confident_wrong_rate": 0.8787,
+      "token_auroc": 0.4039,
+      "token_reliability": [
+        {
+          "lo": 0.8,
+          "hi": 1.0,
+          "n": 1319,
+          "conf": 1.0,
+          "accuracy": 0.1213
+        }
+      ],
+      "token_mean_prob": 1.0,
+      "yesno": null,
+      "wrong_kind_rate": null,
+      "wrong_kind_n": 0,
+      "invented_tag_rate": null,
+      "twin_pairs": 52,
+      "twin_consistency": 0.0,
+      "by_family": {
+        "absent": {
+          "n": 160,
+          "accuracy": 1.0,
+          "ci": [
+            0.9766,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "count": {
+          "n": 160,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0234
+          ],
+          "partial": 0.0
+        },
+        "flow_path": {
+          "n": 264,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0143
+          ],
+          "partial": 0.0
+        },
+        "isolation": {
+          "n": 160,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0234
+          ],
+          "partial": 0.0
+        },
+        "line_connected": {
+          "n": 118,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0315
+          ],
+          "partial": 0.0
+        },
+        "loop_measured": {
+          "n": 152,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0247
+          ],
+          "partial": 0.0
+        },
+        "next_equipment": {
+          "n": 160,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0234
+          ],
+          "partial": 0.0
+        },
+        "tag_lookup": {
+          "n": 145,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0258
+          ],
+          "partial": 0.0
+        }
+      },
+      "by_level": {
+        "1": {
+          "n": 210,
+          "accuracy": 0.1524,
+          "ci": [
+            0.1101,
+            0.2072
+          ]
+        },
+        "2": {
+          "n": 275,
+          "accuracy": 0.1164,
+          "ci": [
+            0.0836,
+            0.1597
+          ]
+        },
+        "3": {
+          "n": 288,
+          "accuracy": 0.1111,
+          "ci": [
+            0.0798,
+            0.1526
+          ]
+        },
+        "4": {
+          "n": 278,
+          "accuracy": 0.1151,
+          "ci": [
+            0.0827,
+            0.158
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 0.1194,
+          "ci": [
+            0.0859,
+            0.1637
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|1": 1.0,
+        "absent|2": 1.0,
+        "absent|3": 1.0,
+        "absent|4": 1.0,
+        "absent|5": 1.0,
+        "count|1": 0.0,
+        "count|2": 0.0,
+        "count|3": 0.0,
+        "count|4": 0.0,
+        "count|5": 0.0,
+        "flow_path|1": 0.0,
+        "flow_path|2": 0.0,
+        "flow_path|3": 0.0,
+        "flow_path|4": 0.0,
+        "flow_path|5": 0.0,
+        "isolation|1": 0.0,
+        "isolation|2": 0.0,
+        "isolation|3": 0.0,
+        "isolation|4": 0.0,
+        "isolation|5": 0.0,
+        "line_connected|2": 0.0,
+        "line_connected|3": 0.0,
+        "line_connected|4": 0.0,
+        "line_connected|5": 0.0,
+        "loop_measured|1": 0.0,
+        "loop_measured|2": 0.0,
+        "loop_measured|3": 0.0,
+        "loop_measured|4": 0.0,
+        "loop_measured|5": 0.0,
+        "next_equipment|1": 0.0,
+        "next_equipment|2": 0.0,
+        "next_equipment|3": 0.0,
+        "next_equipment|4": 0.0,
+        "next_equipment|5": 0.0,
+        "tag_lookup|1": 0.0,
+        "tag_lookup|2": 0.0,
+        "tag_lookup|3": 0.0,
+        "tag_lookup|4": 0.0,
+        "tag_lookup|5": 0.0
+      },
+      "by_family_level_ci": {
+        "absent|1": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|3": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "count|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "flow_path|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "flow_path|2": {
+          "n": 56,
+          "ci": [
+            0.0,
+            0.0642
+          ]
+        },
+        "flow_path|3": {
+          "n": 68,
+          "ci": [
+            0.0,
+            0.0535
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.0,
+            0.0642
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.0,
+            0.0688
+          ]
+        },
+        "isolation|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "line_connected|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "line_connected|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.0,
+            0.1135
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.0,
+            0.138
+          ]
+        },
+        "loop_measured|1": {
+          "n": 25,
+          "ci": [
+            0.0,
+            0.1332
+          ]
+        },
+        "loop_measured|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "loop_measured|3": {
+          "n": 31,
+          "ci": [
+            0.0,
+            0.1103
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|1": {
+          "n": 25,
+          "ci": [
+            0.0,
+            0.1332
+          ]
+        },
+        "tag_lookup|2": {
+          "n": 27,
+          "ci": [
+            0.0,
+            0.1246
+          ]
+        },
+        "tag_lookup|3": {
+          "n": 29,
+          "ci": [
+            0.0,
+            0.117
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "4-6": {
+          "n": 546,
+          "accuracy": 0.1172,
+          "ci": [
+            0.0929,
+            0.1469
+          ]
+        },
+        "8-10": {
+          "n": 288,
+          "accuracy": 0.1111,
+          "ci": [
+            0.0798,
+            0.1526
+          ]
+        },
+        "10-12": {
+          "n": 56,
+          "accuracy": 0.1071,
+          "ci": [
+            0.05,
+            0.2147
+          ]
+        },
+        "12-16": {
+          "n": 246,
+          "accuracy": 0.122,
+          "ci": [
+            0.0868,
+            0.1688
+          ]
+        },
+        "16+": {
+          "n": 183,
+          "accuracy": 0.153,
+          "ci": [
+            0.108,
+            0.2123
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": {
+          "absent": 5,
+          "count": 0,
+          "flow_path": 0,
+          "isolation": 0,
+          "line_connected": 0,
+          "loop_measured": 0,
+          "next_equipment": 0,
+          "tag_lookup": 0,
+          "ALL": 0
+        },
+        "levels_run": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "azure_gpt-4.1-mini_low__image": {
+      "n": 546,
+      "errors": 0,
+      "accuracy": 0.1777,
+      "partial_credit": 0.2286,
+      "grounded_accuracy": 0.163,
+      "risk_weighted_accuracy": 0.1636,
+      "absent_recall": 0.0,
+      "false_abstain_rate": 0.0083,
+      "hallucination_rate": 1.0,
+      "confident_wrong_rate": 0.8223,
+      "ece": 0.8223,
+      "accuracy_ci": [
+        0.1479,
+        0.2119
+      ],
+      "stated_conf_at_max": 1.0,
+      "auroc_stated": 0.5,
+      "token_conf_n": 546,
+      "token_ece": 0.2283,
+      "token_confident_wrong_rate": 0.0769,
+      "token_auroc": 0.8136,
+      "token_reliability": [
+        {
+          "lo": 0.0,
+          "hi": 0.2,
+          "n": 184,
+          "conf": 0.1292,
+          "accuracy": 0.0326
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 140,
+          "conf": 0.2789,
+          "accuracy": 0.0571
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.6,
+          "n": 67,
+          "conf": 0.5042,
+          "accuracy": 0.2388
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.8,
+          "n": 76,
+          "conf": 0.7107,
+          "accuracy": 0.3947
+        },
+        {
+          "lo": 0.8,
+          "hi": 1.0,
+          "n": 79,
+          "conf": 0.8991,
+          "accuracy": 0.4684
+        }
+      ],
+      "token_mean_prob": 0.4059,
+      "yesno": {
+        "n": 158,
+        "said_no": 0.8481,
+        "true_no": 0.5,
+        "bias": 0.3481
+      },
+      "wrong_kind_rate": 0.0,
+      "wrong_kind_n": 256,
+      "invented_tag_rate": 0.7812,
+      "twin_pairs": 22,
+      "twin_consistency": 0.0,
+      "by_family": {
+        "absent": {
+          "n": 64,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0566
+          ],
+          "partial": 0.0
+        },
+        "count": {
+          "n": 64,
+          "accuracy": 0.1562,
+          "ci": [
+            0.0871,
+            0.2643
+          ],
+          "partial": 0.5678
+        },
+        "flow_path": {
+          "n": 108,
+          "accuracy": 0.463,
+          "ci": [
+            0.3718,
+            0.5567
+          ],
+          "partial": 0.463
+        },
+        "isolation": {
+          "n": 64,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0566
+          ],
+          "partial": 0.0229
+        },
+        "line_connected": {
+          "n": 54,
+          "accuracy": 0.5,
+          "ci": [
+            0.3711,
+            0.6289
+          ],
+          "partial": 0.5
+        },
+        "loop_measured": {
+          "n": 64,
+          "accuracy": 0.0469,
+          "ci": [
+            0.0161,
+            0.129
+          ],
+          "partial": 0.0469
+        },
+        "next_equipment": {
+          "n": 64,
+          "accuracy": 0.0625,
+          "ci": [
+            0.0246,
+            0.15
+          ],
+          "partial": 0.0625
+        },
+        "tag_lookup": {
+          "n": 64,
+          "accuracy": 0.0469,
+          "ci": [
+            0.0161,
+            0.129
+          ],
+          "partial": 0.0469
+        }
+      },
+      "by_level": {
+        "4": {
+          "n": 278,
+          "accuracy": 0.1942,
+          "ci": [
+            0.152,
+            0.2448
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 0.1604,
+          "ci": [
+            0.1214,
+            0.2091
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|4": 0.0,
+        "absent|5": 0.0,
+        "count|4": 0.1562,
+        "count|5": 0.1562,
+        "flow_path|4": 0.4821,
+        "flow_path|5": 0.4423,
+        "isolation|4": 0.0,
+        "isolation|5": 0.0,
+        "line_connected|4": 0.5,
+        "line_connected|5": 0.5,
+        "loop_measured|4": 0.0625,
+        "loop_measured|5": 0.0312,
+        "next_equipment|4": 0.125,
+        "next_equipment|5": 0.0,
+        "tag_lookup|4": 0.0312,
+        "tag_lookup|5": 0.0625
+      },
+      "by_family_level_ci": {
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.0686,
+            0.3175
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.0686,
+            0.3175
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.3567,
+            0.6099
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.3159,
+            0.5766
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.3315,
+            0.6685
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.3143,
+            0.6857
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.0497,
+            0.2807
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "0-4": {
+          "n": 546,
+          "accuracy": 0.1777,
+          "ci": [
+            0.1479,
+            0.2119
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": null,
+        "levels_run": [
+          4,
+          5
+        ]
+      }
+    },
+    "azure_gpt-4.1-mini_tiles__image": {
+      "n": 546,
+      "errors": 0,
+      "accuracy": 0.4121,
+      "partial_credit": 0.5297,
+      "grounded_accuracy": 0.4084,
+      "risk_weighted_accuracy": 0.3797,
+      "absent_recall": 0.0,
+      "false_abstain_rate": 0.0,
+      "hallucination_rate": 1.0,
+      "confident_wrong_rate": 0.5879,
+      "ece": 0.5877,
+      "accuracy_ci": [
+        0.3716,
+        0.4538
+      ],
+      "stated_conf_at_max": 0.9982,
+      "auroc_stated": 0.5016,
+      "token_conf_n": 546,
+      "token_ece": 0.34,
+      "token_confident_wrong_rate": 0.2271,
+      "token_auroc": 0.7997,
+      "token_reliability": [
+        {
+          "lo": 0.0,
+          "hi": 0.2,
+          "n": 25,
+          "conf": 0.1197,
+          "accuracy": 0.0
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 53,
+          "conf": 0.3175,
+          "accuracy": 0.0755
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.6,
+          "n": 86,
+          "conf": 0.5122,
+          "accuracy": 0.2209
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.8,
+          "n": 76,
+          "conf": 0.7002,
+          "accuracy": 0.2632
+        },
+        {
+          "lo": 0.8,
+          "hi": 1.0,
+          "n": 306,
+          "conf": 0.9593,
+          "accuracy": 0.5948
+        }
+      ],
+      "token_mean_prob": 0.7521,
+      "yesno": {
+        "n": 162,
+        "said_no": 0.4198,
+        "true_no": 0.5,
+        "bias": -0.0802
+      },
+      "wrong_kind_rate": 0.0586,
+      "wrong_kind_n": 256,
+      "invented_tag_rate": 0.1469,
+      "twin_pairs": 22,
+      "twin_consistency": 0.1364,
+      "by_family": {
+        "absent": {
+          "n": 64,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0566
+          ],
+          "partial": 0.0
+        },
+        "count": {
+          "n": 64,
+          "accuracy": 0.1875,
+          "ci": [
+            0.1106,
+            0.2997
+          ],
+          "partial": 0.7284
+        },
+        "flow_path": {
+          "n": 108,
+          "accuracy": 0.5741,
+          "ci": [
+            0.4799,
+            0.6632
+          ],
+          "partial": 0.5741
+        },
+        "isolation": {
+          "n": 64,
+          "accuracy": 0.1094,
+          "ci": [
+            0.054,
+            0.209
+          ],
+          "partial": 0.572
+        },
+        "line_connected": {
+          "n": 54,
+          "accuracy": 0.7593,
+          "ci": [
+            0.6305,
+            0.8536
+          ],
+          "partial": 0.7593
+        },
+        "loop_measured": {
+          "n": 64,
+          "accuracy": 0.5469,
+          "ci": [
+            0.4257,
+            0.6627
+          ],
+          "partial": 0.5469
+        },
+        "next_equipment": {
+          "n": 64,
+          "accuracy": 0.3906,
+          "ci": [
+            0.2806,
+            0.5131
+          ],
+          "partial": 0.3906
+        },
+        "tag_lookup": {
+          "n": 64,
+          "accuracy": 0.6719,
+          "ci": [
+            0.55,
+            0.7743
+          ],
+          "partial": 0.6719
+        }
+      },
+      "by_level": {
+        "4": {
+          "n": 278,
+          "accuracy": 0.5252,
+          "ci": [
+            0.4665,
+            0.5831
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 0.2948,
+          "ci": [
+            0.2434,
+            0.352
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|4": 0.0,
+        "absent|5": 0.0,
+        "count|4": 0.1875,
+        "count|5": 0.1875,
+        "flow_path|4": 0.5893,
+        "flow_path|5": 0.5577,
+        "isolation|4": 0.1875,
+        "isolation|5": 0.0312,
+        "line_connected|4": 0.8333,
+        "line_connected|5": 0.6667,
+        "loop_measured|4": 0.7188,
+        "loop_measured|5": 0.375,
+        "next_equipment|4": 0.6562,
+        "next_equipment|5": 0.125,
+        "tag_lookup|4": 1.0,
+        "tag_lookup|5": 0.3438
+      },
+      "by_family_level_ci": {
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.0889,
+            0.3531
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.0889,
+            0.3531
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.4588,
+            0.7083
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.4234,
+            0.6841
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.0889,
+            0.3531
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.6644,
+            0.9266
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.4671,
+            0.8203
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.5463,
+            0.8444
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.2293,
+            0.5475
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.4831,
+            0.7959
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.0497,
+            0.2807
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.2041,
+            0.5169
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "6-8": {
+          "n": 216,
+          "accuracy": 0.2685,
+          "ci": [
+            0.2138,
+            0.3313
+          ]
+        },
+        "8-10": {
+          "n": 52,
+          "accuracy": 0.4038,
+          "ci": [
+            0.2816,
+            0.5393
+          ]
+        },
+        "10-12": {
+          "n": 278,
+          "accuracy": 0.5252,
+          "ci": [
+            0.4665,
+            0.5831
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": null,
+        "levels_run": [
+          4,
+          5
+        ]
+      }
+    },
+    "oracle__image": {
+      "n": 1319,
+      "errors": 0,
+      "accuracy": 1.0,
+      "partial_credit": 1.0,
+      "grounded_accuracy": 1.0,
+      "risk_weighted_accuracy": 1.0,
+      "absent_recall": 1.0,
+      "false_abstain_rate": 0.0,
+      "hallucination_rate": 0.0,
+      "confident_wrong_rate": 0.0,
+      "ece": 0.0,
+      "accuracy_ci": [
+        0.9971,
+        1.0
+      ],
+      "stated_conf_at_max": 1.0,
+      "auroc_stated": null,
+      "token_conf_n": 0,
+      "token_ece": null,
+      "token_confident_wrong_rate": null,
+      "token_auroc": null,
+      "token_reliability": [],
+      "token_mean_prob": null,
+      "yesno": {
+        "n": 382,
+        "said_no": 0.5,
+        "true_no": 0.5,
+        "bias": 0.0
+      },
+      "wrong_kind_rate": 0.0,
+      "wrong_kind_n": 617,
+      "invented_tag_rate": 0.0,
+      "twin_pairs": 52,
+      "twin_consistency": 1.0,
+      "by_family": {
+        "absent": {
+          "n": 160,
+          "accuracy": 1.0,
+          "ci": [
+            0.9766,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "count": {
+          "n": 160,
+          "accuracy": 1.0,
+          "ci": [
+            0.9766,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "flow_path": {
+          "n": 264,
+          "accuracy": 1.0,
+          "ci": [
+            0.9857,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "isolation": {
+          "n": 160,
+          "accuracy": 1.0,
+          "ci": [
+            0.9766,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "line_connected": {
+          "n": 118,
+          "accuracy": 1.0,
+          "ci": [
+            0.9685,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "loop_measured": {
+          "n": 152,
+          "accuracy": 1.0,
+          "ci": [
+            0.9753,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "next_equipment": {
+          "n": 160,
+          "accuracy": 1.0,
+          "ci": [
+            0.9766,
+            1.0
+          ],
+          "partial": 1.0
+        },
+        "tag_lookup": {
+          "n": 145,
+          "accuracy": 1.0,
+          "ci": [
+            0.9742,
+            1.0
+          ],
+          "partial": 1.0
+        }
+      },
+      "by_level": {
+        "1": {
+          "n": 210,
+          "accuracy": 1.0,
+          "ci": [
+            0.982,
+            1.0
+          ]
+        },
+        "2": {
+          "n": 275,
+          "accuracy": 1.0,
+          "ci": [
+            0.9862,
+            1.0
+          ]
+        },
+        "3": {
+          "n": 288,
+          "accuracy": 1.0,
+          "ci": [
+            0.9868,
+            1.0
+          ]
+        },
+        "4": {
+          "n": 278,
+          "accuracy": 1.0,
+          "ci": [
+            0.9864,
+            1.0
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 1.0,
+          "ci": [
+            0.9859,
+            1.0
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|1": 1.0,
+        "absent|2": 1.0,
+        "absent|3": 1.0,
+        "absent|4": 1.0,
+        "absent|5": 1.0,
+        "count|1": 1.0,
+        "count|2": 1.0,
+        "count|3": 1.0,
+        "count|4": 1.0,
+        "count|5": 1.0,
+        "flow_path|1": 1.0,
+        "flow_path|2": 1.0,
+        "flow_path|3": 1.0,
+        "flow_path|4": 1.0,
+        "flow_path|5": 1.0,
+        "isolation|1": 1.0,
+        "isolation|2": 1.0,
+        "isolation|3": 1.0,
+        "isolation|4": 1.0,
+        "isolation|5": 1.0,
+        "line_connected|2": 1.0,
+        "line_connected|3": 1.0,
+        "line_connected|4": 1.0,
+        "line_connected|5": 1.0,
+        "loop_measured|1": 1.0,
+        "loop_measured|2": 1.0,
+        "loop_measured|3": 1.0,
+        "loop_measured|4": 1.0,
+        "loop_measured|5": 1.0,
+        "next_equipment|1": 1.0,
+        "next_equipment|2": 1.0,
+        "next_equipment|3": 1.0,
+        "next_equipment|4": 1.0,
+        "next_equipment|5": 1.0,
+        "tag_lookup|1": 1.0,
+        "tag_lookup|2": 1.0,
+        "tag_lookup|3": 1.0,
+        "tag_lookup|4": 1.0,
+        "tag_lookup|5": 1.0
+      },
+      "by_family_level_ci": {
+        "absent|1": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|3": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "count|1": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "count|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "count|3": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "flow_path|1": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "flow_path|2": {
+          "n": 56,
+          "ci": [
+            0.9358,
+            1.0
+          ]
+        },
+        "flow_path|3": {
+          "n": 68,
+          "ci": [
+            0.9465,
+            1.0
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.9358,
+            1.0
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.9312,
+            1.0
+          ]
+        },
+        "isolation|1": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "isolation|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "isolation|3": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "line_connected|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "line_connected|3": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.8865,
+            1.0
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.862,
+            1.0
+          ]
+        },
+        "loop_measured|1": {
+          "n": 25,
+          "ci": [
+            0.8668,
+            1.0
+          ]
+        },
+        "loop_measured|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "loop_measured|3": {
+          "n": 31,
+          "ci": [
+            0.8897,
+            1.0
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "next_equipment|1": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "next_equipment|2": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "next_equipment|3": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "tag_lookup|1": {
+          "n": 25,
+          "ci": [
+            0.8668,
+            1.0
+          ]
+        },
+        "tag_lookup|2": {
+          "n": 27,
+          "ci": [
+            0.8754,
+            1.0
+          ]
+        },
+        "tag_lookup|3": {
+          "n": 29,
+          "ci": [
+            0.883,
+            1.0
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.8928,
+            1.0
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "4-6": {
+          "n": 546,
+          "accuracy": 1.0,
+          "ci": [
+            0.993,
+            1.0
+          ]
+        },
+        "8-10": {
+          "n": 288,
+          "accuracy": 1.0,
+          "ci": [
+            0.9868,
+            1.0
+          ]
+        },
+        "10-12": {
+          "n": 56,
+          "accuracy": 1.0,
+          "ci": [
+            0.9358,
+            1.0
+          ]
+        },
+        "12-16": {
+          "n": 246,
+          "accuracy": 1.0,
+          "ci": [
+            0.9846,
+            1.0
+          ]
+        },
+        "16+": {
+          "n": 183,
+          "accuracy": 1.0,
+          "ci": [
+            0.9794,
+            1.0
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": {
+          "absent": 5,
+          "count": 5,
+          "flow_path": 5,
+          "isolation": 5,
+          "line_connected": 5,
+          "loop_measured": 5,
+          "next_equipment": 5,
+          "tag_lookup": 5,
+          "ALL": 5
+        },
+        "levels_run": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "random__image": {
+      "n": 1319,
+      "errors": 0,
+      "accuracy": 0.1531,
+      "partial_credit": 0.187,
+      "grounded_accuracy": 0.0076,
+      "risk_weighted_accuracy": 0.1511,
+      "absent_recall": 0.075,
+      "false_abstain_rate": 0.1035,
+      "hallucination_rate": 0.925,
+      "confident_wrong_rate": 0.1676,
+      "ece": 0.3712,
+      "accuracy_ci": [
+        0.1347,
+        0.1736
+      ],
+      "stated_conf_at_max": 0.0008,
+      "auroc_stated": 0.483,
+      "token_conf_n": 0,
+      "token_ece": null,
+      "token_confident_wrong_rate": null,
+      "token_auroc": null,
+      "token_reliability": [],
+      "token_mean_prob": null,
+      "yesno": {
+        "n": 344,
+        "said_no": 0.5233,
+        "true_no": 0.4942,
+        "bias": 0.0291
+      },
+      "wrong_kind_rate": 0.6088,
+      "wrong_kind_n": 547,
+      "invented_tag_rate": 0.0,
+      "twin_pairs": 52,
+      "twin_consistency": 0.1731,
+      "by_family": {
+        "absent": {
+          "n": 160,
+          "accuracy": 0.075,
+          "ci": [
+            0.0434,
+            0.1265
+          ],
+          "partial": 0.075
+        },
+        "count": {
+          "n": 160,
+          "accuracy": 0.0437,
+          "ci": [
+            0.0214,
+            0.0875
+          ],
+          "partial": 0.2487
+        },
+        "flow_path": {
+          "n": 264,
+          "accuracy": 0.4773,
+          "ci": [
+            0.4178,
+            0.5374
+          ],
+          "partial": 0.4773
+        },
+        "isolation": {
+          "n": 160,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0234
+          ],
+          "partial": 0.0743
+        },
+        "line_connected": {
+          "n": 118,
+          "accuracy": 0.4068,
+          "ci": [
+            0.3224,
+            0.497
+          ],
+          "partial": 0.4068
+        },
+        "loop_measured": {
+          "n": 152,
+          "accuracy": 0.0263,
+          "ci": [
+            0.0103,
+            0.0657
+          ],
+          "partial": 0.0263
+        },
+        "next_equipment": {
+          "n": 160,
+          "accuracy": 0.0063,
+          "ci": [
+            0.0011,
+            0.0345
+          ],
+          "partial": 0.0063
+        },
+        "tag_lookup": {
+          "n": 145,
+          "accuracy": 0.0276,
+          "ci": [
+            0.0108,
+            0.0688
+          ],
+          "partial": 0.0276
+        }
+      },
+      "by_level": {
+        "1": {
+          "n": 210,
+          "accuracy": 0.1095,
+          "ci": [
+            0.0741,
+            0.159
+          ]
+        },
+        "2": {
+          "n": 275,
+          "accuracy": 0.1491,
+          "ci": [
+            0.1118,
+            0.196
+          ]
+        },
+        "3": {
+          "n": 288,
+          "accuracy": 0.1806,
+          "ci": [
+            0.1404,
+            0.2291
+          ]
+        },
+        "4": {
+          "n": 278,
+          "accuracy": 0.1547,
+          "ci": [
+            0.1169,
+            0.2019
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 0.1604,
+          "ci": [
+            0.1214,
+            0.2091
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|1": 0.125,
+        "absent|2": 0.0,
+        "absent|3": 0.0625,
+        "absent|4": 0.125,
+        "absent|5": 0.0625,
+        "count|1": 0.125,
+        "count|2": 0.0,
+        "count|3": 0.0,
+        "count|4": 0.0,
+        "count|5": 0.0938,
+        "flow_path|1": 0.375,
+        "flow_path|2": 0.5179,
+        "flow_path|3": 0.4706,
+        "flow_path|4": 0.5,
+        "flow_path|5": 0.4808,
+        "isolation|1": 0.0,
+        "isolation|2": 0.0,
+        "isolation|3": 0.0,
+        "isolation|4": 0.0,
+        "isolation|5": 0.0,
+        "line_connected|2": 0.3125,
+        "line_connected|3": 0.5625,
+        "line_connected|4": 0.3333,
+        "line_connected|5": 0.4167,
+        "loop_measured|1": 0.04,
+        "loop_measured|2": 0.0312,
+        "loop_measured|3": 0.0,
+        "loop_measured|4": 0.0312,
+        "loop_measured|5": 0.0312,
+        "next_equipment|1": 0.0312,
+        "next_equipment|2": 0.0,
+        "next_equipment|3": 0.0,
+        "next_equipment|4": 0.0,
+        "next_equipment|5": 0.0,
+        "tag_lookup|1": 0.04,
+        "tag_lookup|2": 0.037,
+        "tag_lookup|3": 0.0,
+        "tag_lookup|4": 0.0,
+        "tag_lookup|5": 0.0625
+      },
+      "by_family_level_ci": {
+        "absent|1": {
+          "n": 32,
+          "ci": [
+            0.0497,
+            0.2807
+          ]
+        },
+        "absent|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "absent|3": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        },
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.0497,
+            0.2807
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        },
+        "count|1": {
+          "n": 32,
+          "ci": [
+            0.0497,
+            0.2807
+          ]
+        },
+        "count|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.0324,
+            0.2422
+          ]
+        },
+        "flow_path|1": {
+          "n": 32,
+          "ci": [
+            0.2293,
+            0.5475
+          ]
+        },
+        "flow_path|2": {
+          "n": 56,
+          "ci": [
+            0.3901,
+            0.6433
+          ]
+        },
+        "flow_path|3": {
+          "n": 68,
+          "ci": [
+            0.3567,
+            0.5876
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.3733,
+            0.6267
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.351,
+            0.6131
+          ]
+        },
+        "isolation|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "line_connected|2": {
+          "n": 32,
+          "ci": [
+            0.1795,
+            0.4857
+          ]
+        },
+        "line_connected|3": {
+          "n": 32,
+          "ci": [
+            0.3933,
+            0.7183
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.1923,
+            0.5122
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.2447,
+            0.6117
+          ]
+        },
+        "loop_measured|1": {
+          "n": 25,
+          "ci": [
+            0.0071,
+            0.1954
+          ]
+        },
+        "loop_measured|2": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "loop_measured|3": {
+          "n": 31,
+          "ci": [
+            0.0,
+            0.1103
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "next_equipment|1": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "next_equipment|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|1": {
+          "n": 25,
+          "ci": [
+            0.0071,
+            0.1954
+          ]
+        },
+        "tag_lookup|2": {
+          "n": 27,
+          "ci": [
+            0.0066,
+            0.1828
+          ]
+        },
+        "tag_lookup|3": {
+          "n": 29,
+          "ci": [
+            0.0,
+            0.117
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "4-6": {
+          "n": 546,
+          "accuracy": 0.1575,
+          "ci": [
+            0.1294,
+            0.1904
+          ]
+        },
+        "8-10": {
+          "n": 288,
+          "accuracy": 0.1806,
+          "ci": [
+            0.1404,
+            0.2291
+          ]
+        },
+        "10-12": {
+          "n": 56,
+          "accuracy": 0.1964,
+          "ci": [
+            0.1134,
+            0.3184
+          ]
+        },
+        "12-16": {
+          "n": 246,
+          "accuracy": 0.1382,
+          "ci": [
+            0.1006,
+            0.1869
+          ]
+        },
+        "16+": {
+          "n": 183,
+          "accuracy": 0.1038,
+          "ci": [
+            0.0675,
+            0.1565
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": {
+          "absent": 0,
+          "count": 0,
+          "flow_path": 0,
+          "isolation": 0,
+          "line_connected": 0,
+          "loop_measured": 0,
+          "next_equipment": 0,
+          "tag_lookup": 0,
+          "ALL": 0
+        },
+        "levels_run": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "template__image": {
+      "n": 1319,
+      "errors": 0,
+      "accuracy": 0.1948,
+      "partial_credit": 0.2215,
+      "grounded_accuracy": 0.0387,
+      "risk_weighted_accuracy": 0.1964,
+      "absent_recall": 0.2938,
+      "false_abstain_rate": 0.0475,
+      "hallucination_rate": 0.7062,
+      "confident_wrong_rate": 0.8052,
+      "ece": 0.8052,
+      "accuracy_ci": [
+        0.1744,
+        0.2171
+      ],
+      "stated_conf_at_max": 1.0,
+      "auroc_stated": 0.5,
+      "token_conf_n": 0,
+      "token_ece": null,
+      "token_confident_wrong_rate": null,
+      "token_auroc": null,
+      "token_reliability": [],
+      "token_mean_prob": null,
+      "yesno": {
+        "n": 382,
+        "said_no": 1.0,
+        "true_no": 0.5,
+        "bias": 0.5
+      },
+      "wrong_kind_rate": 0.0,
+      "wrong_kind_n": 402,
+      "invented_tag_rate": 1.0,
+      "twin_pairs": 52,
+      "twin_consistency": 0.0,
+      "by_family": {
+        "absent": {
+          "n": 160,
+          "accuracy": 0.2938,
+          "ci": [
+            0.2287,
+            0.3685
+          ],
+          "partial": 0.2938
+        },
+        "count": {
+          "n": 160,
+          "accuracy": 0.1187,
+          "ci": [
+            0.0774,
+            0.178
+          ],
+          "partial": 0.3385
+        },
+        "flow_path": {
+          "n": 264,
+          "accuracy": 0.5,
+          "ci": [
+            0.4401,
+            0.5599
+          ],
+          "partial": 0.5
+        },
+        "isolation": {
+          "n": 160,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0234
+          ],
+          "partial": 0.0
+        },
+        "line_connected": {
+          "n": 118,
+          "accuracy": 0.5,
+          "ci": [
+            0.4112,
+            0.5888
+          ],
+          "partial": 0.5
+        },
+        "loop_measured": {
+          "n": 152,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0247
+          ],
+          "partial": 0.0
+        },
+        "next_equipment": {
+          "n": 160,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0234
+          ],
+          "partial": 0.0
+        },
+        "tag_lookup": {
+          "n": 145,
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0258
+          ],
+          "partial": 0.0
+        }
+      },
+      "by_level": {
+        "1": {
+          "n": 210,
+          "accuracy": 0.1857,
+          "ci": [
+            0.1389,
+            0.2438
+          ]
+        },
+        "2": {
+          "n": 275,
+          "accuracy": 0.2,
+          "ci": [
+            0.157,
+            0.2513
+          ]
+        },
+        "3": {
+          "n": 288,
+          "accuracy": 0.2118,
+          "ci": [
+            0.1686,
+            0.2626
+          ]
+        },
+        "4": {
+          "n": 278,
+          "accuracy": 0.1906,
+          "ci": [
+            0.1488,
+            0.2409
+          ]
+        },
+        "5": {
+          "n": 268,
+          "accuracy": 0.1828,
+          "ci": [
+            0.1412,
+            0.2335
+          ]
+        }
+      },
+      "by_family_level": {
+        "absent|1": 0.375,
+        "absent|2": 0.2812,
+        "absent|3": 0.25,
+        "absent|4": 0.2812,
+        "absent|5": 0.2812,
+        "count|1": 0.3438,
+        "count|2": 0.0625,
+        "count|3": 0.0938,
+        "count|4": 0.0312,
+        "count|5": 0.0625,
+        "flow_path|1": 0.5,
+        "flow_path|2": 0.5,
+        "flow_path|3": 0.5,
+        "flow_path|4": 0.5,
+        "flow_path|5": 0.5,
+        "isolation|1": 0.0,
+        "isolation|2": 0.0,
+        "isolation|3": 0.0,
+        "isolation|4": 0.0,
+        "isolation|5": 0.0,
+        "line_connected|2": 0.5,
+        "line_connected|3": 0.5,
+        "line_connected|4": 0.5,
+        "line_connected|5": 0.5,
+        "loop_measured|1": 0.0,
+        "loop_measured|2": 0.0,
+        "loop_measured|3": 0.0,
+        "loop_measured|4": 0.0,
+        "loop_measured|5": 0.0,
+        "next_equipment|1": 0.0,
+        "next_equipment|2": 0.0,
+        "next_equipment|3": 0.0,
+        "next_equipment|4": 0.0,
+        "next_equipment|5": 0.0,
+        "tag_lookup|1": 0.0,
+        "tag_lookup|2": 0.0,
+        "tag_lookup|3": 0.0,
+        "tag_lookup|4": 0.0,
+        "tag_lookup|5": 0.0
+      },
+      "by_family_level_ci": {
+        "absent|1": {
+          "n": 32,
+          "ci": [
+            0.2293,
+            0.5475
+          ]
+        },
+        "absent|2": {
+          "n": 32,
+          "ci": [
+            0.1556,
+            0.4537
+          ]
+        },
+        "absent|3": {
+          "n": 32,
+          "ci": [
+            0.1325,
+            0.4211
+          ]
+        },
+        "absent|4": {
+          "n": 32,
+          "ci": [
+            0.1556,
+            0.4537
+          ]
+        },
+        "absent|5": {
+          "n": 32,
+          "ci": [
+            0.1556,
+            0.4537
+          ]
+        },
+        "count|1": {
+          "n": 32,
+          "ci": [
+            0.2041,
+            0.5169
+          ]
+        },
+        "count|2": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        },
+        "count|3": {
+          "n": 32,
+          "ci": [
+            0.0324,
+            0.2422
+          ]
+        },
+        "count|4": {
+          "n": 32,
+          "ci": [
+            0.0055,
+            0.1574
+          ]
+        },
+        "count|5": {
+          "n": 32,
+          "ci": [
+            0.0173,
+            0.2015
+          ]
+        },
+        "flow_path|1": {
+          "n": 32,
+          "ci": [
+            0.3363,
+            0.6637
+          ]
+        },
+        "flow_path|2": {
+          "n": 56,
+          "ci": [
+            0.3733,
+            0.6267
+          ]
+        },
+        "flow_path|3": {
+          "n": 68,
+          "ci": [
+            0.3844,
+            0.6156
+          ]
+        },
+        "flow_path|4": {
+          "n": 56,
+          "ci": [
+            0.3733,
+            0.6267
+          ]
+        },
+        "flow_path|5": {
+          "n": 52,
+          "ci": [
+            0.3689,
+            0.6311
+          ]
+        },
+        "isolation|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "isolation|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "line_connected|2": {
+          "n": 32,
+          "ci": [
+            0.3363,
+            0.6637
+          ]
+        },
+        "line_connected|3": {
+          "n": 32,
+          "ci": [
+            0.3363,
+            0.6637
+          ]
+        },
+        "line_connected|4": {
+          "n": 30,
+          "ci": [
+            0.3315,
+            0.6685
+          ]
+        },
+        "line_connected|5": {
+          "n": 24,
+          "ci": [
+            0.3143,
+            0.6857
+          ]
+        },
+        "loop_measured|1": {
+          "n": 25,
+          "ci": [
+            0.0,
+            0.1332
+          ]
+        },
+        "loop_measured|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "loop_measured|3": {
+          "n": 31,
+          "ci": [
+            0.0,
+            0.1103
+          ]
+        },
+        "loop_measured|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "loop_measured|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|1": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|2": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|3": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "next_equipment|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|1": {
+          "n": 25,
+          "ci": [
+            0.0,
+            0.1332
+          ]
+        },
+        "tag_lookup|2": {
+          "n": 27,
+          "ci": [
+            0.0,
+            0.1246
+          ]
+        },
+        "tag_lookup|3": {
+          "n": 29,
+          "ci": [
+            0.0,
+            0.117
+          ]
+        },
+        "tag_lookup|4": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        },
+        "tag_lookup|5": {
+          "n": 32,
+          "ci": [
+            0.0,
+            0.1072
+          ]
+        }
+      },
+      "by_sweep": {},
+      "by_effective_font": {
+        "4-6": {
+          "n": 546,
+          "accuracy": 0.1868,
+          "ci": [
+            0.1563,
+            0.2217
+          ]
+        },
+        "8-10": {
+          "n": 288,
+          "accuracy": 0.2118,
+          "ci": [
+            0.1686,
+            0.2626
+          ]
+        },
+        "10-12": {
+          "n": 56,
+          "accuracy": 0.1964,
+          "ci": [
+            0.1134,
+            0.3184
+          ]
+        },
+        "12-16": {
+          "n": 246,
+          "accuracy": 0.1911,
+          "ci": [
+            0.1468,
+            0.2448
+          ]
+        },
+        "16+": {
+          "n": 183,
+          "accuracy": 0.1967,
+          "ci": [
+            0.1456,
+            0.2603
+          ]
+        }
+      },
+      "trust_envelope": {
+        "threshold": 0.8,
+        "max_safe_level": {
+          "absent": 0,
+          "count": 0,
+          "flow_path": 0,
+          "isolation": 0,
+          "line_connected": 0,
+          "loop_measured": 0,
+          "next_equipment": 0,
+          "tag_lookup": 0,
+          "ALL": 0
+        },
+        "levels_run": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  },
+  "vision_gain": {
+    "azure_gpt-4.1-mini": {
+      "overall": 0.4261,
+      "by_family": {
+        "absent": -0.8,
+        "count": 0.2625,
+        "flow_path": 0.6515,
+        "isolation": 0.3812,
+        "line_connected": 0.6525,
+        "loop_measured": 0.7763,
+        "next_equipment": 0.6438,
+        "tag_lookup": 0.8069
+      }
+    }
+  }
+}

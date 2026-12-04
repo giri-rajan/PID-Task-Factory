@@ -178,7 +178,8 @@
     const [lname, lsu] = levelsSuite();
     if (!lsu || !lsu.report) return viewNoData();
     // the human check has 8 tasks per level, far too few for per-family cells: chart only
-    const models = S.models.filter((m) => runOf(lsu, m.key) && !m.key.startsWith("human"));
+    // runs without a full envelope (the 40-task human check, L4-L5-only experiments) are charted, not carded
+    const models = S.models.filter((m) => runOf(lsu, m.key) && runOf(lsu, m.key).trust_envelope.max_safe_level);
     const wrap = h("div", null, header("Which model can you trust, and for what?",
       `Each card shows where a model stays at or above ${pct(S.threshold)} accuracy as P&ID sheets get denser, smaller and noisier (levels L1 to L5). A closed valve marks where trust ends.`));
     const grid = h("div", { class: "models" });
