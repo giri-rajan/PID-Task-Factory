@@ -217,6 +217,9 @@ def suite_groups(name: str, n: int):
                 out.append(({"group": f"S-{dial}-{v}", "sweep_dial": dial, "sweep_value": v},
                             SWEEP_BASE.with_(**{dial: v}), n))
         return out
+    if name == "demo":   # Saathi demo drawings: every pump has a casing drain and a discharge gauge
+        return [({"group": f"D{lv}", "level": lv}, LEVELS[lv].with_(drain_prob=1.0, gauge_prob=1.0), n)
+                for lv in (2, 3, 4)]
     if name == "quick":
         return [({"group": f"L{lv}", "level": lv}, d, n) for lv, d in LEVELS.items()]
     if name == "full":

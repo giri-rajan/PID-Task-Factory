@@ -1,5 +1,6 @@
-/* P&ID Task Factory web app. Static: reads data/bundle.json. Live features use /api when served
-   by `python -m pidfactory serve`. No build step, no dependencies. */
+/* P&ID Saathi workspace (Task Factory screens). Static: reads data/bundle.json. Live features use /api
+   when served by the Saathi gateway (`python -m pidfactory serve` locally, Cloud Run in production).
+   Voice and the Saathi screens live in saathi.js. No build step, no dependencies. */
 (() => {
   "use strict";
 
@@ -91,11 +92,12 @@
   const suite = (name) => S.bundle && S.bundle.suites[name];
   function modelLabel(key) {
     const b = key.replace(/__(image|text_only)$/, "");
-    if (b.startsWith("azure_")) {
-      const n = b.slice(6);
-      if (n.endsWith("_low")) return `${n.slice(0, -4)} · low detail`;
+    if (b.startsWith("gemini_")) {
+      const n = b.slice(b.indexOf("_") + 1);
+      if (n.endsWith("_low")) return `${n.slice(0, -4)} · low resolution`;
+      if (n.endsWith("_medium")) return `${n.slice(0, -7)} · medium resolution`;
       if (n.endsWith("_tiles")) return `${n.slice(0, -6)} · zoom tiles`;
-      return `${n} · high detail`;
+      return `${n} · high resolution`;
     }
     if (b === "random") return "Random guess";
     if (b === "template") return "Wording only";
@@ -138,6 +140,7 @@
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
     return { parts, q: Object.fromEntries(new URLSearchParams(qs || "")) };
   }
+  const NO_BUNDLE = new Set(["studio", "field", "permits", "ingest", "handover"]);
   const ROUTES = { "": viewBoard, breaks: viewBreaks, sheets: viewSheets, sheet: viewSheet, twins: viewTwins, studio: viewStudio, run: viewRun, method: viewMethod };
   function route() {
     S.viewCleanup.forEach((f) => f()); S.viewCleanup = [];
@@ -150,7 +153,9 @@
     document.querySelector(".more") && (document.querySelector(".more").open = false);
     const view = document.getElementById("view");
     view.replaceChildren();
-    const node = S.bundle || name === "studio" ? fn(parts.slice(1), q) : viewNoData();
+    const node = S.bundle || NO_BUNDLE.has(name) ? fn(parts.slice(1), q) : viewNoData();
+    S.view = name || "board";
+    window.dispatchEvent(new CustomEvent("pid:route", { detail: { view: S.view, parts, q } }));
     view.append(h("div", { class: "view-enter" }, node));
     tip.hidden = true;
   }
@@ -168,7 +173,7 @@
         h("p", null, "Run these from the project folder, then reload this page."),
         h("pre", { class: "code", style: { textAlign: "left", maxWidth: "640px", margin: "12px auto 0" } },
           "python -m pidfactory generate --suite levels --n 8 --out data/levels\n" +
-          "python -m pidfactory run --data data/levels --models azure:<deployment> --text-only\n" +
+          "python -m pidfactory run --data data/levels --models gemini:gemini-3.8-flash --text-only\n" +
           "python -m pidfactory app --suite data/levels\n" +
           "python -m pidfactory serve")));
   }
@@ -338,7 +343,7 @@
       const wil = (k, n) => { const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, hw = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - hw), Math.min(1, c + hw)]; };
       const fbox = h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, "Accuracy by the text size the model actually sees"),
         h("span", { class: "quiet small" }, "tag text height after the API shrinks the image; bins with 10+ tasks")),
-        h("p", { class: "quiet small", style: { marginTop: 0 } }, "With high detail the API scales a drawing's short side down to 768 px, so a 100% and an 80% scan reach the model at the same size. This chart uses the size after that resizing, pooled over both suites."),
+        h("p", { class: "quiet small", style: { marginTop: 0 } }, "The API resizes each drawing to fit its image budget before the model sees it, so two scans at different resolutions can reach the model at the same size. This chart uses the size after that resizing, pooled over both suites."),
         seriesKey(fmodels));
       const fc = h("div", { class: "chart" });
       fbox.append(fc);
@@ -616,7 +621,16 @@
       layers.ev.replaceChildren();
       for (const t of tags || []) { const p = pos(t); if (p) layers.ev.append(s("circle", { class: "ev", cx: p[2], cy: p[3], r: 34 })); }
     };
-    return { el, tools, highlight, fit };
+    // zoom to a point given in sheet units (voice: "zoom to HV-401")
+    const zoomTo = (sx, sy, nk = 2.2) => {
+      const W = el.clientWidth, H = el.clientHeight, u = iw / sw;
+      k = nk; tx = W / 2 - sx * u * k; ty = H / 2 - sy * u * k; apply();
+    };
+    const showTags = (on) => layers.tags.setAttribute("visibility", on ? "visible" : "hidden");
+    const api = { el, tools, highlight, fit, zoomTo, showTags, layer: layers.ev, pos, x };
+    S.stage = api;
+    S.viewCleanup.push(() => { if (S.stage === api) S.stage = null; });
+    return api;
   }
 
   // ---------- Twins
@@ -642,7 +656,7 @@
         const [sw, sh] = x.sheet;
         const pt = x.nodes.find((n) => n[0] === p.b.flipped);
         const ov = pt ? s("svg", { class: "fig-svg", viewBox: `0 0 ${sw} ${sh}`, preserveAspectRatio: "none", style: `height:100%` },
-          s("g", { transform: `rotate(${-(x.rotation || 0)} ${sw / 2} ${sh / 2})` }, s("circle", { class: "flip", cx: pt[2], cy: pt[3], r: 46, fill: "rgba(179,48,42,.12)", stroke: "#B3302A", "stroke-width": 5 }))) : null;
+          s("g", { transform: `rotate(${-(x.rotation || 0)} ${sw / 2} ${sh / 2})` }, s("circle", { class: "flip", cx: pt[2], cy: pt[3], r: 46, "stroke-width": 5 }))) : null;
         return h("figure", null, h("img", { src: x.image, alt: `${label}: sheet ${x.id}` }), ov, h("figcaption", null, label));
       };
       if (mode.v === "side") body.append(h("div", { class: "side" }, mk(p.a, `Original ${p.a.id}`), mk(p.b, `Twin: ${p.b.flipped} flows the other way`)));
@@ -740,6 +754,9 @@
     };
     render();
     wrap.append(h("div", { class: "studio" }, form, out));
+    // voice: "make a level 4 sheet with three rows" fills the form; generating is read back first
+    S.studio = { state: st, set: (key, v) => { if (key === "level") { st.level = Number(v); const p = PRESETS[st.level]; if (p) [st.rows, st.transfer_lines, st.tag_font_px, st.resolution, st.noise, st.rotation_deg, st.crossing_style] = p; } else st[key] = typeof st[key] === "number" ? Number(v) : v; render(); }, gen };
+    S.viewCleanup.push(() => { S.studio = null; });
     gen();
     return wrap;
   }
@@ -748,11 +765,11 @@
   function viewRun() {
     const wrap = h("div", null, header("Run models", "Build the exact command for an evaluation run. Runs are cached: if one stops, run it again and it resumes."));
     const names = suites().map(([n]) => n);
-    const st = { suite: names[0] || "levels", models: "azure:gpt-4o", limit: "40", text: true, detail: "high" };
+    const st = { suite: names[0] || "levels", models: "gemini:gemini-3.8-flash", limit: "40", text: true, detail: "high" };
     const cmd = h("pre", { class: "code" });
     const update = () => {
       cmd.textContent = [
-        `python -m pidfactory run --data data/${st.suite} --models ${st.models.trim() || "azure:<deployment>"}${st.text ? " --text-only" : ""}${st.limit ? ` --limit ${st.limit}` : ""}${st.detail !== "high" ? ` --detail ${st.detail}` : ""} --workers 4`,
+        `python -m pidfactory run --data data/${st.suite} --models ${st.models.trim() || "gemini:<model>"}${st.text ? " --text-only" : ""}${st.limit ? ` --limit ${st.limit}` : ""}${st.detail !== "high" ? ` --detail ${st.detail}` : ""} --workers 4`,
         `python -m pidfactory score --data data/${st.suite}`,
         `python -m pidfactory app ${names.map((n) => `--suite data/${n}`).join(" ") || "--suite data/levels"}`,
       ].join("\n");
@@ -760,15 +777,35 @@
     const field = (label, input) => h("div", { class: "field" }, h("label", null, label), input);
     const form = h("div", { class: "panel" },
       field("Suite", h("select", { onchange: (e) => { st.suite = e.target.value; update(); } }, (names.length ? names : ["levels"]).map((n) => h("option", { value: n }, n)))),
-      field("Models (Azure deployment names, comma separated)", h("input", { type: "text", value: st.models, oninput: (e) => { st.models = e.target.value; update(); } })),
+      field("Models (gemini:<model>, add @low, @medium or @tiles; comma separated)", h("input", { type: "text", value: st.models, oninput: (e) => { st.models = e.target.value; update(); } })),
       field("Limit tasks (blank = all)", h("input", { type: "number", min: 1, value: st.limit, oninput: (e) => { st.limit = e.target.value; update(); } })),
-      field("Image detail", h("select", { onchange: (e) => { st.detail = e.target.value; update(); } }, ["high", "low", "auto"].map((v) => h("option", { value: v }, v)))),
+      field("Media resolution", h("select", { onchange: (e) => { st.detail = e.target.value; update(); } }, ["high", "medium", "low"].map((v) => h("option", { value: v }, v)))),
       h("label", { class: "toggle" }, h("input", { type: "checkbox", checked: true, onchange: (e) => { st.text = e.target.checked; update(); } }), "Also run without the image (shortcut check)"),
       h("div", { style: { marginTop: "12px" } }, cmd),
       h("div", { class: "row-btns", style: { marginTop: "10px" } }, h("button", { class: "btn", type: "button", onclick: async (e) => {
         try { await navigator.clipboard.writeText(cmd.textContent); e.target.textContent = "Copied"; } catch (_) { e.target.textContent = "Select the text to copy"; }
       } }, "Copy commands")));
     update();
+    const progress = h("div", { class: "small quiet", "aria-live": "polite", style: { marginTop: "8px" } });
+    const start = async () => {
+      progress.textContent = "Starting…";
+      try {
+        const r = await fetch("/api/runs", { method: "POST", headers: { "content-type": "application/json", ...(window.SaathiAuth ? window.SaathiAuth.headers() : {}) },
+          body: JSON.stringify({ suite: st.suite, models: st.models, limit: st.limit ? Number(st.limit) : null, text_only: st.text, detail: st.detail, levels: st.levels || null }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || r.statusText);
+        const poll = async () => {
+          const p = await (await fetch(`/api/runs/${d.id}`)).json();
+          progress.textContent = `${p.status}: ${p.done} of ${p.total} answered${p.where ? ` (${p.where})` : ""}`;
+          window.dispatchEvent(new CustomEvent("pid:run-progress", { detail: p }));
+          if (p.status === "running" || p.status === "queued") setTimeout(poll, 4000);
+        };
+        poll();
+      } catch (err) { progress.textContent = `Could not start: ${err.message}`; }
+    };
+    form.append(h("div", { class: "row-btns", style: { marginTop: "10px" } }, h("button", { class: "btn primary", type: "button", onclick: start }, "Start run")), progress);
+    S.runForm = { state: st, set: (key, v) => { st[key] = v; update(); }, start };
+    S.viewCleanup.push(() => { S.runForm = null; });
     const runs = h("section", { class: "panel" }, h("h2", null, "Runs loaded in this app"));
     const t = h("table", { class: "plain" }, h("thead", null, h("tr", null, ["Suite", "Run", "Mode", "Answered", "Errors"].map((c) => h("th", null, c)))));
     const tb = h("tbody");
@@ -815,6 +852,9 @@
     return wrap;
   }
 
+  // ------------------------------------------------------------------ extension API (saathi.js)
+  window.PID = { h, s, S, header, makeStage, ROUTES, route, FAM, FAMILIES, pct, mark, suites, suite, modelLabel };
+
   // ------------------------------------------------------------------ boot
   async function boot() {
     try {
@@ -828,7 +868,7 @@
       if (S.bundle.simulated_runs.length) {
         const b = document.getElementById("banner");
         b.hidden = false;
-        b.textContent = "Some results on this page come from simulated models, used to test the app. They are marked Simulated. Replace them with real Azure runs before presenting.";
+        b.textContent = "Some results on this page come from simulated models, used to test the app. They are marked Simulated. Replace them with real Gemini runs before presenting.";
       }
     }
     route();

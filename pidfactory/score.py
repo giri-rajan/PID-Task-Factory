@@ -58,15 +58,19 @@ def kind_class(kind: str | None) -> str | None:
     return None
 
 
+# Gemini image budget per media resolution (tokens per image) and the pixel area one image
+# token covers. These are ESTIMATES from Google's media-resolution docs, not measured values:
+# calibrate GEMINI_PX_PER_TOKEN from usage_metadata.prompt_token_count after the first run.
+GEMINI_IMAGE_TOKENS = {"low": 280, "medium": 560, "high": 1120}
+GEMINI_PX_PER_TOKEN = float(os.environ.get("GEMINI_PX_PER_TOKEN", 32 * 32))
+
+
 def api_view_factor(size, variant: str = "high") -> float:
-    """How much the API shrinks an image before the model sees it (OpenAI vision rules:
-    high detail fits 2048x2048 then scales the short side down to 768; low detail is 512x512)."""
+    """How much Gemini shrinks an image before the model sees it: the image is resized to
+    fit the media-resolution token budget (estimate above)."""
     w, h = size
-    if variant == "low":
-        return min(1.0, 512 / max(w, h))
-    k = min(1.0, 2048 / max(w, h))
-    k *= min(1.0, 768 / (min(w, h) * k))
-    return k
+    budget = GEMINI_IMAGE_TOKENS.get(variant, GEMINI_IMAGE_TOKENS["high"]) * GEMINI_PX_PER_TOKEN
+    return min(1.0, math.sqrt(budget / (w * h)))
 
 
 def tile_view_factor(size, overlap=0.08, target_short=768, max_up=2.0) -> float:
@@ -74,12 +78,12 @@ def tile_view_factor(size, overlap=0.08, target_short=768, max_up=2.0) -> float:
     w, h = size
     tw, th = w * (0.5 + overlap), h * (0.5 + overlap)
     k = min(max_up, max(1.0, target_short / min(tw, th)))
-    return k * api_view_factor((tw * k, th * k))
+    return k * api_view_factor((tw * k, th * k), "high")
 
 
 def effective_font_px(sheet: dict, variant: str = "high") -> float:
     rendered = sheet["dials"]["tag_font_px"] * sheet.get("scale", sheet["dials"]["resolution"])
-    f = api_view_factor(sheet["image_size"], variant)
+    f = api_view_factor(sheet["image_size"], "high" if variant == "tiles" else variant)
     if variant == "tiles":
         f = max(f, tile_view_factor(sheet["image_size"]))
     return round(rendered * f, 2)
@@ -375,7 +379,14 @@ def score_run(data_dir: str, results_dir: str, out_path: str | None = None, thre
 
 def run_variant(key: str) -> str:
     base = key.rsplit("__", 1)[0]
-    return "low" if base.endswith("_low") else "tiles" if base.endswith("_tiles") else "high"
+    for v in ("low", "medium", "tiles"):
+        if base.endswith("_" + v):
+            return v
+    return "high"
+
+
+def is_model_run(key: str) -> bool:
+    return key.startswith("gemini_")
 
 
 def _diff(a, b):

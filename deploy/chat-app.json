@@ -1,0 +1,13 @@
+{
+  "_comment": "Google Chat API > Configuration in the Cloud console. Values for the Saathi Chat app.",
+  "appName": "P&ID Saathi",
+  "description": "Permit approvals and shift handovers",
+  "functionality": ["Join spaces and group conversations"],
+  "connectionSettings": { "httpEndpointUrl": "https://<gateway-url>/chat/events", "authenticationAudience": "HTTP endpoint URL" },
+  "visibility": "Specific people and groups in your domain: the permit issuers and shift supervisors",
+  "notes": [
+    "Set SAATHI_CHAT_AUDIENCE on the gateway to the same endpoint URL: /chat/events verifies Chat's token against it.",
+    "Add the app to the issuers' space and put that space name (spaces/AAAA...) in SAATHI_CHAT_SPACE.",
+    "Each issuer needs role=issuer in the Firestore users collection (python -m saathi seed-demo writes demo users)."
+  ]
+}

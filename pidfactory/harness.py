@@ -1,10 +1,11 @@
 """Run vision-language models on a generated suite.
 
 Providers
-  azure:<deployment>   Azure OpenAI deployment (e.g. azure:gpt-4o). Needs env vars
-                       AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_OPENAI_API_VERSION
-  azure:<dep>@low      same deployment, image sent with detail=low (512 px thumbnail)
-  azure:<dep>@tiles    whole drawing plus four zoomed-in overlapping quarters (tests whether
+  gemini:<model>       Gemini on Vertex AI (e.g. gemini:gemini-3.8-flash), image sent at high
+                       media resolution. Needs GOOGLE_CLOUD_PROJECT and Application Default
+                       Credentials (gcloud auth application-default login)
+  gemini:<m>@low       same model, media_resolution low (also @medium, @high)
+  gemini:<m>@tiles     whole drawing plus four zoomed-in overlapping quarters (tests whether
                        the API's image downscaling is what limits small-text reading)
   oracle               returns the true answer (sanity check of the scorer: must score 100%)
   random               type-aware random guesser (chance floor)
@@ -20,7 +21,6 @@ Results are cached as JSONL (one line per task) so interrupted runs resume for f
 """
 from __future__ import annotations
 
-import base64
 import json
 import math
 import os
@@ -52,77 +52,135 @@ def user_prompt(task: dict, text_only: bool) -> str:
 
 
 # ------------------------------------------------------------------ providers
-class Azure:
-    def __init__(self, deployment: str, detail: str = "high", tiles: bool = False):
-        from openai import AzureOpenAI
-        self.client = AzureOpenAI(
-            azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
-            api_key=os.environ["AZURE_OPENAI_API_KEY"],
-            api_version=os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21"),
-        )
-        self.deployment = deployment
-        self.detail = detail
+MEDIA_RES = {"low": "MEDIA_RESOLUTION_LOW", "medium": "MEDIA_RESOLUTION_MEDIUM", "high": "MEDIA_RESOLUTION_HIGH"}
+AGREEMENT_SAMPLES = int(os.environ.get("GEMINI_AGREEMENT_SAMPLES", "5"))
+RETRY_CODES = (408, 429, 500, 502, 503, 504)
+
+
+_CLIENT_LOCK = threading.Lock()
+
+
+def gemini_client():
+    """Google Gen AI SDK client on Vertex AI (Gemini Enterprise Agent Platform).
+    Uses Application Default Credentials: `gcloud auth application-default login` locally,
+    the service account on Cloud Run. Needs GOOGLE_CLOUD_PROJECT (and optionally
+    SAATHI_MODEL_LOCATION, default global: where the text and vision models are served)."""
+    from google import genai
+    return genai.Client(vertexai=True, project=os.environ.get("GOOGLE_CLOUD_PROJECT"),
+                        location=os.environ.get("SAATHI_MODEL_LOCATION", "global"))
+
+
+class Gemini:
+    """Gemini on Vertex AI. `media_resolution` repeats the pixel experiment (low / medium /
+    high); `tiles` adds four zoomed quarters. Confidence comes from token log probabilities
+    where the model returns them, otherwise from agreement across AGREEMENT_SAMPLES samples
+    at temperature 1 (set GEMINI_AGREEMENT_SAMPLES=0 to switch that off)."""
+
+    def __init__(self, model: str, media_resolution: str = "high", tiles: bool = False, client=None):
+        self._client = client          # created on first call, so specs parse without credentials
+        self.model = model
+        self.media_resolution = media_resolution
         self.tiles = tiles
         self.use_logprobs = True
-        self.use_temperature = True
-        self.token_param = "max_completion_tokens"
+        self.samples = AGREEMENT_SAMPLES
 
-    def ask(self, task, image_path, text_only):
+    @property
+    def client(self):
+        # one client shared by all worker threads: a second one created in a race would be
+        # garbage-collected and close the connection pool under the threads still using it
+        if self._client is None:
+            with _CLIENT_LOCK:
+                if self._client is None:
+                    self._client = gemini_client()
+        return self._client
+
+    def _config(self, temperature=0.0, logprobs=None):
+        from google.genai import types
+        kw = dict(system_instruction=SYSTEM, temperature=temperature,
+                  response_mime_type="application/json", max_output_tokens=4096,
+                  media_resolution=getattr(types.MediaResolution, MEDIA_RES[self.media_resolution]))
+        if logprobs if logprobs is not None else self.use_logprobs:
+            kw["response_logprobs"] = True
+        return types.GenerateContentConfig(**kw)
+
+    def _contents(self, task, image_path, text_only):
+        from google.genai import types
         prompt = user_prompt(task, text_only)
-        content = [{"type": "text", "text": prompt}]
+        parts = []
         if not text_only:
             with open(image_path, "rb") as f:
-                content.append(_image_part(f.read(), self.detail))
+                parts.append(types.Part.from_bytes(data=f.read(), mime_type="image/png"))
             if self.tiles:
-                content[0]["text"] = TILE_NOTE + prompt
-                for png in make_tiles(image_path):
-                    content.append(_image_part(png, "high"))
-        msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
+                prompt = TILE_NOTE + prompt
+                parts += [types.Part.from_bytes(data=png, mime_type="image/png") for png in make_tiles(image_path)]
+        return [types.Content(role="user", parts=[types.Part.from_text(text=prompt), *parts])]
+
+    def _call(self, contents, config):
         for attempt in range(6):
-            kw = {self.token_param: 2000}
-            if self.use_temperature:
-                kw["temperature"] = 0
-            if self.use_logprobs:
-                kw["logprobs"] = True
             try:
-                t0 = time.time()
-                r = self.client.chat.completions.create(
-                    model=self.deployment, messages=msgs,
-                    response_format={"type": "json_object"}, **kw)
-                txt = r.choices[0].message.content or ""
-                usage = r.usage.model_dump() if r.usage else {}
-                meta = {"latency_s": round(time.time() - t0, 2), "usage": usage}
-                lp = getattr(r.choices[0], "logprobs", None)
-                if lp and lp.content:
-                    meta["answer_prob"] = answer_prob(txt, [(t.token, t.logprob) for t in lp.content])
-                return txt, meta
-            except Exception as e:  # adapt to model-specific parameter support, back off on limits
+                return self.client.models.generate_content(model=self.model, contents=contents, config=config), None
+            except Exception as e:  # google.genai.errors.APIError carries .code
+                code = getattr(e, "code", None)
                 msg = str(e)
-                if "logprobs" in msg and self.use_logprobs:
-                    self.use_logprobs = False
-                    continue
-                if "temperature" in msg and self.use_temperature:
-                    self.use_temperature = False
-                    continue
-                if "max_completion_tokens" in msg and self.token_param == "max_completion_tokens":
-                    self.token_param = "max_tokens"
-                    continue
-                if "content_filter" in msg or "ResponsibleAIPolicyViolation" in msg:
-                    return "", {"error": "content_filter"}
-                if any(k in msg for k in ("429", "RateLimit", "timeout", "Timeout", "500", "502", "503")):
+                if "logprob" in msg.lower() and getattr(config, "response_logprobs", None):
+                    return None, "no_logprobs"
+                if code in RETRY_CODES or any(k in msg for k in ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "DEADLINE")):
                     time.sleep(min(60, 2 ** attempt + random.random()))
                     continue
-                return "", {"error": msg[:300]}
-        return "", {"error": "retries_exhausted"}
+                if "SAFETY" in msg or "blocked" in msg.lower():
+                    return None, "content_filter"
+                return None, msg[:300]
+        return None, "retries_exhausted"
+
+    def ask(self, task, image_path, text_only):
+        contents = self._contents(task, image_path, text_only)
+        t0 = time.time()
+        r, err = self._call(contents, self._config())
+        if err == "no_logprobs":
+            self.use_logprobs = False
+            r, err = self._call(contents, self._config())
+        if err:
+            return "", {"error": err}
+        txt = r.text or ""
+        meta = {"latency_s": round(time.time() - t0, 2),
+                "usage": r.usage_metadata.model_dump(exclude_none=True) if r.usage_metadata else {}}
+        cand = r.candidates[0] if r.candidates else None
+        lp = getattr(cand, "logprobs_result", None) if cand else None
+        if lp and lp.chosen_candidates:
+            meta["answer_prob"] = answer_prob(txt, gemini_tokens(lp))
+        elif self.samples > 0:
+            meta["answer_prob"] = self._agreement(contents, txt)
+            meta["confidence_method"] = f"agreement_{self.samples}"
+        return txt, meta
+
+    def _agreement(self, contents, txt):
+        """Share of temperature-1 samples whose answer matches the temperature-0 answer."""
+        base = parse_reply(txt).get("answer")
+        hits = n = 0
+        for _ in range(self.samples):
+            r, err = self._call(contents, self._config(temperature=1.0, logprobs=False))
+            if err:
+                continue
+            n += 1
+            hits += same_answer(parse_reply(r.text or "").get("answer"), base)
+        return round(hits / n, 4) if n else None
+
+
+def gemini_tokens(logprobs_result) -> list[tuple[str, float]]:
+    """(token, logprob) pairs from a Gemini LogprobsResult, in decode order."""
+    return [(c.token or "", c.log_probability or 0.0) for c in logprobs_result.chosen_candidates]
+
+
+def same_answer(a, b) -> bool:
+    def norm(x):
+        if isinstance(x, list):
+            return tuple(sorted(str(v).upper().strip() for v in x))
+        return str(x).upper().strip()
+    return norm(a) == norm(b)
 
 
 TILE_NOTE = ("You get the whole drawing first, then four zoomed-in quarters of it (top-left, top-right, "
              "bottom-left, bottom-right) that overlap slightly. Use the quarters to read small text.\n")
-
-
-def _image_part(png: bytes, detail: str) -> dict:
-    b64 = base64.b64encode(png).decode()
-    return {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}", "detail": detail}}
 
 
 def make_tiles(image_path: str, overlap: float = 0.08, target_short: int = 768, max_up: float = 2.0) -> list[bytes]:
@@ -281,12 +339,14 @@ def make_provider(spec: str, sheets, detail="high"):
         return Template()
     if spec.startswith("simulated:"):
         return Simulated(spec.split(":", 1)[1], sheets)
-    if spec.startswith("azure:"):
-        dep, _, variant = spec.split(":", 1)[1].partition("@")
-        if variant not in ("", "low", "tiles"):
-            raise ValueError(f"unknown variant @{variant} (use @low or @tiles)")
-        return Azure(dep, detail="low" if variant == "low" else detail, tiles=variant == "tiles")
-    raise ValueError(f"unknown model spec {spec!r} (use azure:<deployment>, oracle, random or template)")
+    if spec.startswith("gemini:"):
+        model, _, variant = spec.split(":", 1)[1].partition("@")
+        if variant not in ("", "low", "medium", "high", "tiles"):
+            raise ValueError(f"unknown variant @{variant} (use @low, @medium, @high or @tiles)")
+        res = variant if variant in MEDIA_RES else detail
+        return Gemini(model, media_resolution=res, tiles=variant == "tiles")
+    raise ValueError(f"unknown model spec {spec!r} (use gemini:<model>[@low|@medium|@high|@tiles], "
+                     f"oracle, random or template)")
 
 
 # ------------------------------------------------------------------ parsing

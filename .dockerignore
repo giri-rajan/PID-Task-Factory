@@ -1,0 +1,14 @@
+.venv
+.git
+.saathi
+.saathi-eval
+.playwright-mcp
+.env
+**/__pycache__
+results
+runs
+data/full
+data/quick
+data/sweeps
+audit
+samples

@@ -24,11 +24,6 @@
       "answer": 6,
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": 6,
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.7775
-        },
         "Wording only (template)": {
           "answer": 2,
           "stated_confidence": 1.0,
@@ -43,11 +38,6 @@
       "answer": 3,
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": 3,
-          "stated_confidence": 1.0,
-          "answer_token_prob": 1.0
-        },
         "Wording only (template)": {
           "answer": 2,
           "stated_confidence": 1.0,
@@ -62,11 +52,6 @@
       "answer": "P-102",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "P-102",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9999
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -81,11 +66,6 @@
       "answer": "P-104",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "P-104",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 1.0
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -100,11 +80,6 @@
       "answer": "yes",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "yes",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9707
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,
@@ -119,11 +94,6 @@
       "answer": "no",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "no",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 1.0
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,
@@ -138,11 +108,6 @@
       "answer": "yes",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "no",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.989
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,
@@ -157,11 +122,6 @@
       "answer": "no",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "no",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9893
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,
@@ -176,11 +136,6 @@
       "answer": "V-101",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "V-101",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 1.0
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -195,11 +150,6 @@
       "answer": "V-109",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "P-104",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.6139
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -214,11 +164,6 @@
       "answer": "V-104",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "V-104",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9999
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -233,11 +178,6 @@
       "answer": "V-107",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "V-107",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.6221
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -256,14 +196,6 @@
       ],
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": [
-            "HV-402",
-            "HV-404"
-          ],
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9957
-        },
         "Wording only (template)": {
           "answer": [],
           "stated_confidence": 1.0,
@@ -282,15 +214,6 @@
       ],
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": [
-            "HV-416",
-            "HV-419",
-            "HV-450"
-          ],
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9947
-        },
         "Wording only (template)": {
           "answer": [],
           "stated_confidence": 1.0,
@@ -305,11 +228,6 @@
       "answer": "ABSENT",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "V-109",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.8518
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -324,11 +242,6 @@
       "answer": "ABSENT",
       "twin_pair": null,
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "P-103",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.7817
-        },
         "Wording only (template)": {
           "answer": "UNKNOWN",
           "stated_confidence": 1.0,
@@ -343,11 +256,6 @@
       "answer": "yes",
       "twin_pair": "L2-001-pair0",
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "no",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9914
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,
@@ -362,11 +270,6 @@
       "answer": "no",
       "twin_pair": "L2-001-pair1",
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "no",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.988
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,

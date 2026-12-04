@@ -241,7 +241,13 @@ def render(plant: Plant, legacy_arrows: bool = False) -> tuple[Image.Image, dict
     # symbols and tags
     for n in plant.nodes.values():
         k = n.kind
-        if k in ("gate_valve", "check_valve", "control_valve"):
+        if k == "drain_valve":
+            draw_valve(c, n, "gate_valve")
+            fy = n.y + PORT_HALF["gate_valve"]
+            c.line([(n.x, fy), (n.x, fy + 10)], 3)
+            c.poly([(n.x - 9, fy + 10), (n.x + 9, fy + 10), (n.x, fy + 20)])   # open drain funnel
+            c.text(n.tag, n.x - 16, n.y, n.id, anchor="rm")
+        elif k in ("gate_valve", "check_valve", "control_valve"):
             draw_valve(c, n, k)
             if n.tag:
                 if n.orient == "v":

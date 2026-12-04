@@ -1,0 +1,84 @@
+{
+  "generator_version": "0.2.0",
+  "base_seed": "pidtf",
+  "sheets": 13,
+  "twin_sheets": 4,
+  "tasks": 156,
+  "tasks_by_family": {
+    "count": 18,
+    "tag_lookup": 17,
+    "line_connected": 16,
+    "flow_path": 34,
+    "next_equipment": 18,
+    "loop_measured": 17,
+    "isolation": 18,
+    "absent": 18
+  },
+  "yes_no_balance": {
+    "line_connected": {
+      "yes": 8,
+      "no": 8
+    },
+    "flow_path": {
+      "yes": 17,
+      "no": 17
+    }
+  },
+  "rejected_sheets": {},
+  "groups": [
+    {
+      "group": "D2",
+      "level": 2,
+      "dials": {
+        "rows": 3,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 1,
+        "gauge_prob": 1.0,
+        "drain_prob": 1.0,
+        "tag_font_px": 16,
+        "crossing_style": "hop",
+        "resolution": 0.9,
+        "noise": 0.0,
+        "rotation_deg": 0.0
+      },
+      "sheets": 3
+    },
+    {
+      "group": "D3",
+      "level": 3,
+      "dials": {
+        "rows": 4,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 2,
+        "gauge_prob": 1.0,
+        "drain_prob": 1.0,
+        "tag_font_px": 14,
+        "crossing_style": "hop",
+        "resolution": 0.8,
+        "noise": 0.25,
+        "rotation_deg": 0.0
+      },
+      "sheets": 3
+    },
+    {
+      "group": "D4",
+      "level": 4,
+      "dials": {
+        "rows": 5,
+        "max_equipment_per_row": 2,
+        "control_station_prob": 0.6,
+        "transfer_lines": 4,
+        "gauge_prob": 1.0,
+        "drain_prob": 1.0,
+        "tag_font_px": 12,
+        "crossing_style": "plain",
+        "resolution": 0.8,
+        "noise": 0.5,
+        "rotation_deg": 0.8
+      },
+      "sheets": 3
+    }
+  ]
+}

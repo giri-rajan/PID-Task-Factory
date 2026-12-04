@@ -94,40 +94,6 @@ Two L4 sheets (drawn without hops), cropped around a crossing; left old rule, ri
 
 ![Old and new arrow placement](validation/arrows_old_vs_new_L4.png)
 
-## Before and after: wording that gave away ABSENT
-
-Generator 0.1 asked two questions only about items that were not on the drawing, so the text alone gave the answer. The template baseline exploits exactly that.
-
-Generator 0.1 `levels`: template accuracy on absent-item questions **50.6%**.
-
-**Generator 0.1 `levels`**
-
-**ABSENT share by question wording** (tags replaced by X)
-
-| Wording | Present | Absent | Absent share | Template correct |
-|---|---|---|---|---|
-| Following the flow arrows, which equipment item does pump X discharge into first? | 0 | 44 | 100% | 44/44 (100%) |
-| What is the tag of the pump located on the process line that starts at the off-page connector labelled X? | 145 | 43 | 23% | 0/188 (0%) |
-| Following the flow arrows from hand valve X, which pump or equipment item does the fluid reach first? | 0 | 37 | 100% | 37/37 (100%) |
-| Controller X receives its measurement from a transmitter. On which equipment item is that transmitter mounted? | 152 | 36 | 19% | 0/188 (0%) |
-
-Generator 0.1 `sweeps`: template accuracy on absent-item questions **52.3%**.
-
-**Generator 0.1 `sweeps`**
-
-**ABSENT share by question wording** (tags replaced by X)
-
-| Wording | Present | Absent | Absent share | Template correct |
-|---|---|---|---|---|
-| Controller X receives its measurement from a transmitter. On which equipment item is that transmitter mounted? | 332 | 119 | 26% | 0/451 (0%) |
-| Following the flow arrows, which equipment item does pump X discharge into first? | 0 | 104 | 100% | 104/104 (100%) |
-| Following the flow arrows from hand valve X, which pump or equipment item does the fluid reach first? | 0 | 97 | 100% | 97/97 (100%) |
-| What is the tag of the pump located on the process line that starts at the off-page connector labelled X? | 342 | 64 | 16% | 0/406 (0%) |
-
-Generator 0.2 `levels`: template accuracy on absent-item questions **29.4%**; on every wording it scores no more than that wording's ABSENT share, i.e. the text gives it no edge.
-
-Generator 0.2 `sweeps`: template accuracy on absent-item questions **26.0%**; on every wording it scores no more than that wording's ABSENT share, i.e. the text gives it no edge.
-
 ## Unit tests
 
 ```
@@ -149,5 +115,34 @@ test_template_baseline_has_no_edge ... ok
 test_tiles_are_four_enlarged_quarters ... ok
 test_wilson_interval ... ok
 test_wrong_kind_and_invented_tag ... ok
-18 tests, 0 failed
+test_agreement_fallback ... ok
+test_logprob_confidence ... ok
+test_provider_specs ... ok
+test_approver_timeout_goes_to_backup ... ok
+test_confirm_in_tamil_and_hindi ... ok
+test_correction_changes_one_slot ... ok
+test_demo_placeholders_never_override_measured ... ok
+test_drains_leave_old_sheets_unchanged ... ok
+test_every_answer_cites ... ok
+test_from_record_round_trip ... ok
+test_isolation_matches_every_task ... ok
+test_issuer_decision_reaches_operator_session_from_chat ... ok
+test_out_of_sequence_valve_refused ... ok
+test_parse_tag_languages ... ok
+test_parse_tag_near_miss_asks ... ok
+test_resume_after_reconnect ... ok
+test_round_reading_range_and_correction ... ok
+test_rule1_no_write_without_confirm ... ok
+test_rule2_no_approve_tool ... ok
+test_rule3_complete_needs_zero ... ok
+test_rule4_outside_envelope_escalates ... ok
+test_rule5_everything_logged ... ok
+test_rules_block_active_permit_and_passing_valve ... ok
+test_undo_window_and_issuer ... ok
+test_vision_merge_and_oracle_score ... ok
+test_items_cover_variants_and_keep_the_right_tag ... ok
+test_noise_levels_hit_their_snr ... ok
+test_scoring_unsafe_and_cells ... ok
+test_spoken_tags_parse_back_in_every_variant ... ok
+47 tests, 0 failed
 ```

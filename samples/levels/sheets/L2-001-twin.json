@@ -24,11 +24,6 @@
       "answer": "no",
       "twin_pair": "L2-001-pair0",
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "yes",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.5622
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,
@@ -43,11 +38,6 @@
       "answer": "yes",
       "twin_pair": "L2-001-pair1",
       "model_replies": {
-        "gpt-4.1-mini, high detail": {
-          "answer": "no",
-          "stated_confidence": 1.0,
-          "answer_token_prob": 0.9914
-        },
         "Wording only (template)": {
           "answer": "no",
           "stated_confidence": 1.0,

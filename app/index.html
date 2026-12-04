@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E4E6E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16191C" media="(prefers-color-scheme: dark)">
-<title>P&amp;ID Task Factory</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23b42318' d='M3 3v16l10-8zM23 3v16l-10-8z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f7f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>P&amp;ID Saathi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,18 +22,25 @@
   <nav class="nav" aria-label="Main">
     <div class="brand">
       <svg viewBox="0 0 40 24" aria-hidden="true" class="brand-mark"><path d="M2 12h8M30 12h8" /><path d="M10 4v16l10-8zM30 4v16l-10-8z" /></svg>
-      <span class="brand-name">P&amp;ID Task Factory</span>
+      <span class="brand-name">P&amp;ID Saathi</span>
     </div>
     <ul class="nav-list">
+      <li class="nav-label" aria-hidden="true">Saathi</li>
+      <li><a href="#/field" data-route="field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Field</span></a></li>
+      <li><a href="#/permits" data-route="permits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12l2 2 4-4"/></svg><span>Permits</span></a></li>
+      <li class="nav-more"><a href="#/handover" data-route="handover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/></svg><span>Handover</span></a></li>
+      <li class="nav-more"><a href="#/ingest" data-route="ingest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Drawings</span></a></li>
+      <li class="nav-label" aria-hidden="true">Benchmark</li>
       <li><a href="#/" data-route="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Trust board</span></a></li>
-      <li><a href="#/breaks" data-route="breaks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 8l4 3 3-2 5 7"/></svg><span>Break points</span></a></li>
+      <li class="nav-more"><a href="#/breaks" data-route="breaks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 8l4 3 3-2 5 7"/></svg><span>Break points</span></a></li>
       <li><a href="#/sheets" data-route="sheets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7"/><rect x="13" y="4" width="8" height="7"/><rect x="3" y="13" width="8" height="7"/><rect x="13" y="13" width="8" height="7"/></svg><span>Sheets</span></a></li>
-      <li><a href="#/twins" data-route="twins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg><span>Twins</span></a></li>
+      <li class="nav-more"><a href="#/twins" data-route="twins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg><span>Twins</span></a></li>
       <li><a href="#/studio" data-route="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Studio</span></a></li>
       <li class="nav-more"><a href="#/run" data-route="run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Run models</span></a></li>
       <li class="nav-more"><a href="#/method" data-route="method"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><span>Method</span></a></li>
     </ul>
     <div class="nav-foot">
+      <span class="who-chip" id="who-chip">Local demo</span>
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light or dark theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
       </button>
@@ -38,11 +49,18 @@
   <header class="topbar">
     <div class="brand">
       <svg viewBox="0 0 40 24" aria-hidden="true" class="brand-mark"><path d="M2 12h8M30 12h8" /><path d="M10 4v16l10-8zM30 4v16l-10-8z" /></svg>
-      <span class="brand-name">P&amp;ID Task Factory</span>
+      <span class="brand-name">P&amp;ID Saathi</span>
     </div>
     <details class="more">
       <summary aria-label="More pages and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>
       <div class="more-menu">
+        <a href="#/field">Field (Saathi)</a>
+        <a href="#/permits">Permit desk</a>
+        <a href="#/handover">Shift handover</a>
+        <a href="#/ingest">Upload drawings</a>
+        <a href="#/">Trust board</a>
+        <a href="#/breaks">Break points</a>
+        <a href="#/twins">Twins</a>
         <a href="#/run">Run models</a>
         <a href="#/method">Method and validation</a>
         <button type="button" id="theme-toggle-2">Switch theme</button>
@@ -55,6 +73,8 @@
   </main>
 </div>
 <div id="tip" role="tooltip" hidden></div>
+<script src="saathi-config.js"></script>
 <script src="app.js"></script>
+<script src="saathi.js"></script>
 </body>
 </html>

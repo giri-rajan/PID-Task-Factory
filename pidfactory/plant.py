@@ -26,7 +26,7 @@ from .dials import Dials
 
 EQUIPMENT = {"tank", "vessel", "exchanger"}
 MAJOR = EQUIPMENT | {"pump"}
-VALVES = {"gate_valve", "control_valve", "check_valve"}
+VALVES = {"gate_valve", "control_valve", "check_valve", "drain_valve"}
 INSTRUMENTS = {"transmitter", "controller", "gauge"}
 
 # Horizontal slot width reserved for each kind on a process line.
@@ -112,6 +112,56 @@ class Plant:
 
     def tagged(self, kinds: set | None = None) -> list[Node]:
         return [n for n in self.nodes.values() if n.tag and (kinds is None or n.kind in kinds)]
+
+    @classmethod
+    def from_record(cls, rec: dict) -> "Plant":
+        """Rebuild a plant from a stored sheet record (sheets.jsonl) or from a graph that the
+        vision agent read off a scanned drawing (same schema). Geometry is kept for nodes
+        only; edge polylines are not stored, so crossings are taken from the record.
+
+        Instrument metadata that tools rely on (loop numbers, which equipment a controller's
+        transmitter measures) is re-derived from the signal edges."""
+        d = rec.get("dials") or {}
+        dials = Dials(**d) if d else Dials()
+        p = cls(seed=rec.get("seed", 0), dials=dials,
+                width=rec.get("width", 0), height=rec.get("height", 0))
+        for n in rec["nodes"]:
+            p.nodes[n["id"]] = Node(id=n["id"], kind=n["kind"], tag=n.get("tag"),
+                                    x=n.get("x", 0.0), y=n.get("y", 0.0), row=n.get("row", -1),
+                                    meta=dict(n.get("meta") or {}))
+        for i, e in enumerate(rec["edges"]):
+            p.edges.append(Edge(e["src"], e["dst"], e["kind"], role=e.get("role", ""),
+                                id=e.get("id") or f"e{i + 1}"))
+        p.crossings = [tuple(c) for c in rec.get("crossings", [])]
+        p.row_connectors = [tuple(c) for c in rec.get("connectors", [])]
+        rows = sorted({n.row for n in p.nodes.values() if n.row >= 0})
+        p.row_y = [min((n.y for n in p.nodes.values() if n.row == r and n.kind == "offpage_in"),
+                       default=0.0) for r in rows]
+        # loop numbers and the measured item, from tags and signal edges
+        for n in p.nodes.values():
+            if n.kind in ("transmitter", "controller") and n.tag and "-" in n.tag:
+                num = n.tag.split("-", 1)[1]
+                n.meta.setdefault("loop", int(num) if num.isdigit() else num)
+        for e in p.edges:
+            if e.kind == "signal" and e.role == "measure" and e.dst in p.nodes:
+                tx = p.nodes[e.dst]
+                if tx.kind == "transmitter" and e.src in p.nodes:
+                    for c in p.nodes.values():
+                        if c.kind == "controller" and c.meta.get("loop") == tx.meta.get("loop"):
+                            c.meta.setdefault("measures", e.src)
+                elif tx.kind == "gauge" and e.src in p.nodes:
+                    tx.meta.setdefault("on", e.src)
+        for n in p.nodes.values():
+            if n.kind == "controller":
+                n.meta.setdefault("measures", None)
+        used: dict[str, list[int]] = {}
+        for n in p.nodes.values():
+            if n.tag and "-" in n.tag and n.kind not in ("offpage_in", "offpage_out"):
+                pre, num = n.tag.split("-", 1)
+                if num.isdigit():
+                    used.setdefault(pre, []).append(int(num))
+        p.used_numbers = used
+        return p
 
     def structure_hash(self) -> str:
         """Weisfeiler-Lehman hash of the labelled topology, used to drop duplicate sheets."""
@@ -300,6 +350,17 @@ def generate(seed: int, dials: Dials) -> Plant:
 
     # ---- 5. transfer lines between rows (these create pipe crossings)
     _add_transfers(plant, rows_nodes, rng, hv_tag, new, add_edge)
+
+    # ---- 5b. pump casing drains (own random stream: sheets without drains are unchanged)
+    if dials.drain_prob > 0:
+        drng = random.Random(f"{seed}-drain")
+        dtg = Tagger(drng)
+        for pmp in [n for n in plant.nodes.values() if n.kind == "pump"]:
+            if drng.random() < dials.drain_prob:
+                dv = new("drain_valve", f"DV-{dtg.take('DV', 601)}", x=pmp.x - 46, y=pmp.y + 66, row=pmp.row, orient="v")
+                add_edge(pmp, dv, pts=[(pmp.x - 22, pmp.y + 14), (pmp.x - 46, pmp.y + 14),
+                                       (pmp.x - 46, dv.y - PORT_HALF["gate_valve"])])
+                tg.used.setdefault("DV", []).extend(dtg.used.get("DV", [])[-1:])
 
     # ---- 6. sheet size and crossings
     xs = [n.x for n in plant.nodes.values()]

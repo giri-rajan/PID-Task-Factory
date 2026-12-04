@@ -1,0 +1,19 @@
+# Cloud Build upload for deploy/*.sh: only what deploy/Dockerfile copies (no secrets, no venv)
+.gcloudignore
+.git
+.gitignore
+.venv
+.env
+.saathi
+.saathi-eval
+.playwright-mcp
+**/__pycache__
+results
+runs
+audit
+samples
+docs
+tests
+data/full
+data/quick
+data/sweeps

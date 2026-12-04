@@ -179,11 +179,9 @@ class FactoryTest(unittest.TestCase):
         self.assertEqual(hi, 1.0)
 
     def test_api_view_factor(self):
-        # high detail: fit 2048 square, then short side to 768
-        self.assertAlmostEqual(api_view_factor((2400, 864)), 2048 / 2400, places=4)
-        self.assertAlmostEqual(api_view_factor((2000, 1500)), 768 / 1500, places=4)
+        # Gemini: image fits its media-resolution token budget; lower budget, smaller image
         self.assertEqual(api_view_factor((600, 400)), 1.0)
-        self.assertAlmostEqual(api_view_factor((1024, 512), "low"), 0.5)
+        self.assertLess(api_view_factor((2400, 1600), "low"), api_view_factor((2400, 1600), "high"))
 
     def test_answer_prob_uses_answer_tokens_only(self):
         txt = '{"answer": "P-101", "confidence": 1, "evidence": []}'

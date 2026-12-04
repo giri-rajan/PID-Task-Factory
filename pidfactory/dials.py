@@ -17,6 +17,7 @@ class Dials:
     control_station_prob: float = 0.6   # chance an equipment item gets a control valve station
     transfer_lines: int = 2       # vertical cross-connections between rows (create pipe crossings)
     gauge_prob: float = 0.5       # local pressure gauges on pump discharge (visual clutter)
+    drain_prob: float = 0.0       # casing drain valves (DV-6xx) on pumps; 0 keeps generator 0.2 sheets unchanged
     # --- drawing (how it looks) ---
     tag_font_px: int = 15         # tag text height at native resolution
     crossing_style: str = "hop"   # "hop" (standard jump-over) or "plain" (lines simply cross)

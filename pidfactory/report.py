@@ -7,6 +7,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from .score import is_model_run  # noqa: E402
+
 FAMILY_LABEL = {
     "count": "Counting", "tag_lookup": "Tag reading", "line_connected": "Line connectivity",
     "flow_path": "Flow path", "next_equipment": "Next equipment", "loop_measured": "Control loop",
@@ -21,16 +23,18 @@ PALETTE = ["#2563eb", "#ea580c", "#16a34a", "#9333ea", "#dc2626", "#0891b2", "#a
 
 
 def run_label(key: str) -> str:
-    """azure_gpt-4.1-mini_low__image -> 'gpt-4.1-mini, low detail'."""
+    """gemini_gemini-3.8-flash_low__image -> 'gemini-3.8-flash, low resolution'."""
     base, _, mode = key.rpartition("__") if "__" in key else (key, "", "")
-    if base.startswith("azure_"):
-        name = base[6:]
+    if base.startswith("gemini_"):
+        name = base.split("_", 1)[1]
         if name.endswith("_low"):
-            name = name[:-4] + ", low detail"
+            name = name[:-4] + ", low resolution"
+        elif name.endswith("_medium"):
+            name = name[:-7] + ", medium resolution"
         elif name.endswith("_tiles"):
             name = name[:-6] + ", zoom tiles"
         else:
-            name += ", high detail"
+            name += ", high resolution"
     else:
         name = {"oracle": "Oracle", "random": "Random guess", "template": "Wording only (template)",
                 "human": "Human reader"}.get(base, base)
@@ -136,7 +140,7 @@ def charts(report: dict, out_dir: str) -> list[str]:
         _save(fig, out_dir, "dial_sweeps.png", made)
 
     # 4. accuracy vs the text height the model actually sees
-    fruns = {k: s for k, s in runs.items() if s.get("by_effective_font") and k.startswith("azure_")}
+    fruns = {k: s for k, s in runs.items() if s.get("by_effective_font") and is_model_run(k)}
     if fruns:
         fig, ax = plt.subplots(figsize=(7.5, 4.4))
         order = ["0-4", "4-6", "6-8", "8-10", "10-12", "12-16", "16+"]
@@ -192,7 +196,7 @@ def markdown(report: dict) -> str:
         for m, g in report["vision_gain"].items():
             L.append(f"- **{run_label(m + '__image')}**: {g['overall']:+.0%} overall" if g["overall"] is not None else f"- {m}: -")
 
-    model_runs = {k: s for k, s in runs.items() if k.startswith("azure_") and k.endswith("__image")}
+    model_runs = {k: s for k, s in runs.items() if is_model_run(k) and k.endswith("__image")}
     if model_runs:
         L += ["", "## Confidence", "",
               "Stated confidence is what the model writes in its reply. Token probability is the "

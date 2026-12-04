@@ -1,8 +1,11 @@
-# P&ID Visual Task Factory: technical explanation
+# P&ID Saathi and the Visual Task Factory: technical explanation
 
-Innodata AI Hackathon 2026, Challenge 02 (Visual Task Factory). Generator version 0.2.0.
-All numbers below come from the committed reports in `samples/` and can be regenerated with
-the commands in the README.
+Generator version 0.2.0. Every product service is Google's: Gemini on Vertex AI (Live, Pro,
+Flash, Gemini-TTS), ADK, Agent Engine, Gemini Enterprise, Cloud Run, Firestore, Cloud Storage,
+Vertex AI Search, Google Chat, BigQuery, Cloud Logging, Cloud Scheduler, Identity Platform and
+Firebase Hosting. All numbers below come from stored results in `results/` and `samples/`
+and can be regenerated with the commands in the README; no model number is reported until a
+Gemini run has been stored.
 
 ## 1. Problem framing
 
@@ -37,10 +40,10 @@ seed + dials -> plant graph -> rendered sheet (+ scan noise) -> questions with c
 | Render | `pidfactory/render.py` | standard symbols, flow arrows placed clear of crossings, junction dots, jump-over hops, then resolution, noise and skew |
 | Questions | `pidfactory/tasks.py` | 8 families, answers by graph search; mirror twins with one transfer line reversed |
 | Suite builder | `pidfactory/factory.py` | integrity checks, de-duplication, yes/no balance, manifest |
-| Harness | `pidfactory/harness.py` | Azure OpenAI (high detail, low detail, zoom tiles), oracle, random, wording-only baselines; cached, resumable |
+| Harness | `pidfactory/harness.py` | Gemini on Vertex AI (media resolution low / medium / high, zoom tiles; Cloud Run Jobs or local), oracle, random, wording-only baselines; cached, resumable |
 | Scoring | `pidfactory/score.py` | accuracy with Wilson intervals, risk weighting, hallucination, token-probability confidence, answer habits, trust envelope |
 | Evidence | `report.py`, `validate.py`, `samples.py`, `audit.py` | report and charts, validation log, sample sheets, human reading check |
-| App | `app/`, `pidfactory/server.py` | trust board, break points, sheet viewer, twins, live generator studio |
+| App | `app/`, `saathi/gateway.py` | trust board, break points, sheet viewer, twins, live generator studio, and the Saathi voice screens |
 
 `(seed, dials)` fully determines a sheet, its image and its answer key: the same command
 gives the same suite on any machine (checked by a unit test).
@@ -69,10 +72,12 @@ gives the same suite on any machine (checked by a unit test).
   an absent item 4×.
 - **Uncertainty first.** Every accuracy has a 95% Wilson interval; trust-board cells whose
   interval crosses the 80% threshold are drawn dashed.
-- **Confidence from token probabilities.** gpt-4.1-mini states confidence 1.0 on every
-  answer, so calibration uses the probability it put on its answer tokens (logprobs).
-- **Measure what the model sees.** The API shrinks large images before the model sees them;
-  text size is also reported after that resizing (`score.effective_font_px`).
+- **Confidence from token probabilities.** Stated confidence is often 1.0 on every answer, so
+  calibration uses the probability the model put on its answer tokens (Gemini
+  `response_logprobs`); where a model does not return log-probabilities, the harness uses
+  agreement across five samples at temperature 1 instead, and says which it used.
+- **Measure what the model sees.** Gemini fits each image into a media-resolution token
+  budget; text size is also reported after that resizing (`score.effective_font_px`).
 
 ## 4. Assumptions
 
@@ -83,8 +88,10 @@ gives the same suite on any machine (checked by a unit test).
   right, no recycle loops, no vendor packages, no line numbers or specs.
 - Questions are posed in English with a fixed answer format; answers are scored by exact
   match after tag normalisation (case, spaces, dashes), set F1 for valve lists.
-- The API's image resizing is assumed to follow OpenAI's published rules for high detail (fit
-  within 2048 × 2048, then the short side to 768 px) and low detail (512 × 512).
+- Gemini's image handling is estimated from its media-resolution token budgets (low 280,
+  medium 560, high 1120 tokens) and an assumed pixel area per token (`GEMINI_PX_PER_TOKEN`,
+  default 32 × 32). This is an estimate, to be calibrated from `usage_metadata` after the first
+  run.
 - 80% is used as the trust threshold; it is a parameter (`--threshold`).
 
 ## 5. Variation strategy
@@ -122,8 +129,12 @@ sweeps (6 sheets per point, 257 sheets, 3,190 questions).
 | NetworkX | plant graph, reachability, Weisfeiler–Lehman hash for de-duplication |
 | Pillow, NumPy | drawing, scan degradation, tiles |
 | Matplotlib | report charts |
-| OpenAI Python SDK | Azure OpenAI calls (JSON mode, logprobs) |
-| python-dotenv | credentials from `.env` |
+| Google Gen AI SDK (`google-genai`) | Gemini on Vertex AI: JSON output, logprobs, media resolution, Live |
+| Agent Development Kit (`google-adk`) | agents, function tools, live streaming (`run_live`) |
+| Google Cloud client libraries | Firestore, Storage, Logging, BigQuery, Text-to-Speech, Discovery Engine |
+| FastAPI, uvicorn | the gateway (HTTP and WebSockets) |
+| reportlab, pypdfium2 | permit PDFs, reading uploaded PDFs |
+| python-dotenv | settings from `.env` |
 | DejaVu Sans font | tag text (bundled in `pidfactory/assets/`, free licence) |
 | ISA-5.1 conventions | tag letters and loop numbering (a standard, not code) |
 
@@ -134,35 +145,33 @@ for this project. The web app is plain HTML, CSS and JavaScript with no dependen
 
 | Model or tool | Role |
 |---|---|
-| Azure OpenAI **gpt-4.1-mini**, image detail high | main model under test (levels with and without the image, sweeps) |
-| gpt-4.1-mini, image detail low | cheaper setting, L4–L5 |
-| gpt-4.1-mini, zoom tiles (drawing + 4 enlarged quarters) | tests whether resizing limits reading, L4–L5 |
+| **gemini-3.8-flash** | models under test in the benchmark; Saathi's coordinator and tool reasoning, summaries, handover rewrites |
+| **gemini-3.1-pro** | models under test; the Vision agent that reads scanned drawings (`box_2d` on tiles) |
+| **gemini-3.8-live** (fallback gemini-live-2.5-flash-native-audio) | Saathi's voice loop |
+| **gemini-2.5-flash-tts / gemini-2.5-pro-tts** (Cloud Text-to-Speech) | spoken test items, handover audio |
 | Oracle, random, wording-only template | baselines |
 | **Claude Code (Anthropic Claude)** | AI coding assistant used throughout to write and review code, tests and documentation |
 | Python 3.11 / 3.12, unittest | runtime and tests |
 
-All model calls use temperature 0, JSON output, and `logprobs` for answer-token probability.
+Benchmark calls use temperature 0, JSON output, and log-probabilities for answer-token probability. Model IDs are pinned in `saathi/config.py` and can be overridden by environment variables.
 
 ## 8. Manual interventions and failed runs
 
-1. **Pilot run (335 questions, generator 0.1).** First gpt-4.1-mini results; used in an early
-   deck. Superseded by the runs below.
+1. **Model runs removed.** The first model runs used another provider's API. The project is
+   now Google-only, so that harness and all of its stored results were deleted; the reports
+   currently hold baselines only, until the Gemini runs are stored.
 2. **Simulated models.** Two fake models were used to build the web app before real results
    existed; they were always labelled Simulated and were deleted before any real run.
 3. **Stale report.** A sweeps report was scored while its run was still going (some sweep
    values missing). Reports are now regenerated only after runs finish.
-4. **Rate limiting.** The Azure deployment is quota-limited; about 5% of calls failed after
-   six retries. The harness caches successes and re-running retries only failures; every
-   reported run ends with 0 errors.
-5. **Generator 0.1 runs discarded.** Full 4× runs on generator 0.1 (1,328 + 3,230 questions,
-   three setups) were stopped and discarded when the two defects in section 9 were found;
-   everything was regenerated with 0.2.0 and re-run.
-6. **Scope cuts for quota.** Zoom tiles cost about 5× the tokens; tiles and low detail were
-   run on L4–L5 only, where the text is small enough to test them.
-7. **Arrow fallback.** The first version of the arrow fix (24 units from every junction dot)
+4. **Retries.** The harness caches successes and re-running retries only failures (HTTP 429,
+   500, 503); a run is reported only when it ends with 0 errors.
+5. **Generator 0.1 discarded.** Generator 0.1 runs were stopped and discarded when the two
+   defects in section 9 were found; everything was regenerated with 0.2.0.
+6. **Arrow fallback.** The first version of the arrow fix (24 units from every junction dot)
    left 797 short pipe stubs without a flow arrow. A fallback (16 units from a dot, never
    from a crossing) brought that to 49, close to the 25 of the old rule.
-8. **Trust envelope bugs.** The envelope first showed L0 for sweeps (which have no levels)
+7. **Trust envelope bugs.** The envelope first showed L0 for sweeps (which have no levels)
    and later "≤ L5" for runs that skipped L1–L3; both now report no envelope.
 
 ## 9. A task that did not behave as expected
@@ -203,39 +212,69 @@ also asked about real pumps), phantom controllers take a prefix used on that she
 unit test checks that every wording that can have the answer ABSENT also occurs with a
 present item. On 0.2 the template scores no more than each wording's ABSENT share.
 
-## 10. Results, limitations and next steps
+## 10. P&ID Saathi: the voice workflow on top of the factory
 
-**Results (gpt-4.1-mini, levels, 1,319 questions).** Accuracy 55% (95% CI 52–57%), falling
-from 73% (67–79%) at L1 to 28% (23–34%) at L5; 12% without the image (vision gain +43
-points); random 15%, wording-only 19%. It gives an invented answer to 80% of questions about
-items that are not on the drawing, gets 38% of isolation questions right, and answers both
-mirror twins correctly in 17% of pairs (random: 17%). Its stated confidence is 1.0 on every
-answer; its answer-token probability does separate right from wrong (AUROC 0.83). It answers
-"no" on 63% of yes/no questions where the truth is 50%. Trust envelope at 80%: only tag
-reading and control loops hold, up to L4.
+```
+tablet (PWA, Firebase Hosting) --16 kHz PCM, 40 ms chunks--> Cloud Run gateway (FastAPI)
+   hold-to-talk, barge-in, latency           ADK run_live -> Gemini Live (session resumption,
+   timeline, read-back card, trust badge     context compression, transcription both ways)
+                                                  |  function calls
+             tools: topology / isolation / trust / knowledge / actions / vision (saathi/tools)
+                                                  |
+       Firestore (workflows, permits, undo, log) · Cloud Storage (drawings, PDFs) · Chat (approvals)
+       Cloud Logging (every call) · Vertex AI Search (SOPs) · BigQuery (evaluation) · Scheduler
+```
 
-At L4–L5, low image detail scores 19% / 16%, the level of random guessing (15% / 16%): at
-low detail the text is about 2–3.5 px high. Zoom tiles (the drawing plus four enlarged
-quarters, which lift L4 tag text from about 6 px to 10 px after resizing) score 53% at L4 and
-29% at L5, against 54% and 28% for high detail: no gain. Tag reading alone rose from 88% to
-100% (L4) and 25% to 34% (L5), within the noise of about 32 questions per cell; flow,
-isolation and absent-item questions did not improve, so small text is not what limits them.
+- **The language model chooses; the graph answers.** Every topology and isolation answer is a
+  NetworkX query on the drawing's graph (`Plant.from_record`), the same code that computes the
+  benchmark's answer key. The model picks the tool and phrases the result; it never invents a
+  path or a valve. Each answer carries a citation (sheet and tags) and lights them up.
+- **Workflow as a state machine** (`saathi/workflow.py`): requested → located → boundary
+  traced → rules checked → read back → draft created → approved → valves isolated → verified →
+  complete, plus blocked, escalated, rejected and cancelled. State lives in Firestore, so a
+  dropped connection or a shift change resumes where it stopped; a correction ("illa,
+  P-101") changes one slot and re-runs only what depends on it.
+- **Safety rules in code** (`saathi/safety.py`, `saathi/actions.py`): read-back and an explicit
+  spoken confirm taken from the operator's own transcript; no approve tool; no completion
+  without the zero reading on the named instrument; refusal outside the trust envelope;
+  everything logged. Undo for 10 minutes, through the issuer after approval. Approver timeout
+  after 15 minutes goes to the backup issuer (Cloud Scheduler → `/tasks/approval-sweep`).
+- **Spoken tags** (`saathi/tools/parse_tag.py`): letter names and number words in English,
+  Tamil and Hindi, digit by digit or as whole numbers ("P nooru onnu", "P ek sau ek"),
+  scored against the drawing's tags; near misses are spelled back, never silently accepted.
+- **Trust gate** (`saathi/tools/trust.py`): cells `family|level|language|noise` from the Voice
+  Task Factory and `vision|level` from `extract-score`. A cell counts only with n ≥ 20 and a
+  lower 95% bound ≥ 90%. Safety families outside are refused; others are answered with
+  "please verify". Synthetic evidence is labelled in the app.
+- **Voice Task Factory** (`voicefactory/`): the benchmark questions in five variants (English,
+  Tamil, Hindi, Tanglish, Hinglish), Gemini-TTS voices and styles, plant noise at five SNR
+  levels (recorded beds when present, otherwise a labelled synthetic bed), fillers, false
+  starts, mid-question corrections and barge-in. The runner plays them into the gateway like a
+  tablet; the scorer reports accuracy with intervals, unsafe completions, tag recognition,
+  correction handling, latency (median, p95) and barge-in stop time, and writes the trust
+  table and BigQuery.
+
+## 11. Results, limitations and next steps
+
+**Results stored today (baselines only).** On levels (1,319 questions) the oracle scores 100%
+(95% CI 99.7–100%), random guessing 15.3% (13.5–17.4%) and the wording-only template 19.5%
+(17.4–21.7%); on sweeps (3,190 questions) 100%, 16.2% and 20.2%. The template scores 29.4%
+(levels) and 26.0% (sweeps) on absent-item questions, no more than the share of ABSENT answers
+for its wordings, so the questions cannot be answered from the text alone. Gemini model
+results, the Vision agent's extraction scores and the Voice Task Factory's spoken-question
+results will be added here only once they are stored.
 
 **Limitations.**
 - Synthetic sheets only, in one drawing style and one font; real scans have stamps,
   handwriting, revision clouds and far more symbols.
-- One model family: only gpt-4.1-mini was available on our Azure resource (three settings
-  of it are compared).
 - Per-cell sample sizes are modest: 24–68 questions per family and level (most about 30),
-  so a cell's 95% interval is often ±15–20 points. Single-dial sweeps (~100 questions per point) are
-  mostly flat within their intervals; the combined levels show the clear drop.
-- After the API's resizing, L5 tag text is about 4.5–5.5 px high. Without a human check at
-  that size, "the model fails at L5" cannot be fully separated from "L5 is unreadable";
-  `python -m pidfactory audit` produces that check.
+  so a cell's 95% interval is often ±15–20 points.
+- Gemini's image handling is estimated (section 4) until calibrated.
+- Spoken test items are synthetic speech until the real recordings are collected; they are
+  labelled synthetic wherever they appear.
 - At L1 there are no line-connectivity questions: with no transfer lines every pair of
   lines is unconnected, and those single-class questions are dropped to keep yes/no balanced.
 
-**Next steps.** More models (other Azure deployments need no code change); a human reading
-check per level; real scanned sheets for a style-transfer check; recycle loops and multi-sheet
-references; and using the generator as a source of training data with the answer key as
-supervision.
+**Next steps.** Gemini runs on levels and sweeps (Cloud Run Jobs); `extract-score` on scanned
+sheets; the Voice Task Factory at full size plus 200 consented real recordings; a human reading
+check per level; recycle loops and multi-sheet references.

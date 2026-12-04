@@ -1,0 +1,8 @@
+rules_version = '2';
+// Clients never touch Firestore directly: every read and write goes through the gateway,
+// which checks the Identity Platform token and the user's role.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+  }
+}
