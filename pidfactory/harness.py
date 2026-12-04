@@ -192,7 +192,7 @@ ABSENT_ONLY_V01 = {
 class Template:
     """Text-only leak detector: ABSENT for a wording that was absent-only in generator 0.1,
     otherwise a fixed guess per answer type. Never looks at the drawing or the answer key."""
-    FIXED = {"yesno": "no", "int": 2, "tag": "P-101", "tagset": []}
+    FIXED = {"yesno": "no", "int": 2, "tag": "UNKNOWN", "tagset": []}   # tag guess never scores
 
     def ask(self, task, image_path, text_only):
         if wording(task["question"]) in ABSENT_ONLY_V01:
@@ -316,13 +316,15 @@ def load_jsonl(path):
 
 
 def run(data_dir: str, model: str, out_dir: str, text_only=False, limit=None, workers=4,
-        detail="high", families=None, seed=0, dials=None) -> str:
+        detail="high", families=None, seed=0, dials=None, levels=None) -> str:
     tasks = load_jsonl(os.path.join(data_dir, "tasks.jsonl"))
     sheets = load_jsonl(os.path.join(data_dir, "sheets.jsonl"))
     if families:
         tasks = [t for t in tasks if t["family"] in families]
     if dials:
         tasks = [t for t in tasks if t.get("sweep_dial") in dials]
+    if levels:
+        tasks = [t for t in tasks if t.get("level") in levels]
     if limit:
         rng = random.Random(seed)
         rng.shuffle(tasks)

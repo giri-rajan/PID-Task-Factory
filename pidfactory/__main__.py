@@ -41,6 +41,7 @@ def main():
     r.add_argument("--detail", default="high", choices=["high", "low", "auto"])
     r.add_argument("--families", default=None)
     r.add_argument("--dials", default=None, help="sweeps only: comma list of swept dials to run")
+    r.add_argument("--levels", default=None, help="levels only: comma list of levels to run, e.g. 4,5")
 
     s = sub.add_parser("score", help="score results, write report.json, report.md and charts")
     s.add_argument("--data", required=True)
@@ -55,6 +56,12 @@ def main():
     sm = sub.add_parser("samples", help="copy reports, charts and a few sheets into samples/ for readers")
     sm.add_argument("--suite", action="append", required=True, help="data_dir[:results_dir]; repeat")
     sm.add_argument("--out", default="samples")
+
+    va = sub.add_parser("validate", help="write samples/VALIDATION.md from suites and baseline results")
+    va.add_argument("--suite", action="append", required=True, help="data_dir[:results_dir]; repeat")
+    va.add_argument("--old", action="append", default=[], help="generator-0.1 data_dir[:results_dir] for before/after")
+    va.add_argument("--out", default="samples/VALIDATION.md")
+    va.add_argument("--no-tests", action="store_true")
 
     sv = sub.add_parser("serve", help="run the web app locally with live generation")
     sv.add_argument("--port", type=int, default=8765)
@@ -74,10 +81,11 @@ def main():
         res = a.results or os.path.join("results", os.path.basename(a.data.rstrip("/")))
         fams = a.families.split(",") if a.families else None
         dials = a.dials.split(",") if a.dials else None
+        lvls = [int(x) for x in a.levels.split(",")] if a.levels else None
         for m in a.models.split(","):
-            run(a.data, m.strip(), res, False, a.limit, a.workers, a.detail, fams, dials=dials)
+            run(a.data, m.strip(), res, False, a.limit, a.workers, a.detail, fams, dials=dials, levels=lvls)
             if a.text_only:
-                run(a.data, m.strip(), res, True, a.limit, a.workers, a.detail, fams, dials=dials)
+                run(a.data, m.strip(), res, True, a.limit, a.workers, a.detail, fams, dials=dials, levels=lvls)
     elif a.cmd == "score":
         from .score import score_run
         from .report import charts, markdown
@@ -104,6 +112,16 @@ def main():
             pairs.append((d, r or os.path.join("results", os.path.basename(d.rstrip("/")))))
         for p in export_samples(pairs, a.out):
             print("wrote", p)
+    elif a.cmd == "validate":
+        from .validate import write_validation
+
+        def _pairs(items):
+            out = []
+            for x in items:
+                d, _, r = x.partition(":")
+                out.append((d, r or os.path.join("results", os.path.basename(d.rstrip("/")))))
+            return out
+        print("wrote", write_validation(_pairs(a.suite), _pairs(a.old), a.out, not a.no_tests))
     elif a.cmd == "serve":
         from .server import serve
         serve(a.port, a.host)
