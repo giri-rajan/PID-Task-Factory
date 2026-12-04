@@ -1,6 +1,7 @@
-pillow>=10.0
-numpy>=1.24
-networkx>=3.0
-matplotlib>=3.7
-openai>=1.40
-python-dotenv>=1.0
+# Tested with Python 3.11 (macOS) and 3.12 (Windows).
+pillow==13.0.0
+numpy==2.4.6
+networkx==3.6.1
+matplotlib==3.11.2
+openai==3.63.0
+python-dotenv==1.2.4

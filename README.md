@@ -101,9 +101,12 @@ L2) show which factor breaks each model.
 ## Quick start
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+# Python 3.11 or 3.12
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env       # fill in your Azure OpenAI endpoint, key and API version
+cp .env.example .env               # Windows: copy .env.example .env
+                                   # then fill in your Azure OpenAI endpoint, key and API version
 
 # 1. generate (reproducible: same seed, same suite)
 python -m pidfactory generate --suite levels --n 8 --out data/levels

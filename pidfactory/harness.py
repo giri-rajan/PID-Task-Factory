@@ -8,6 +8,8 @@ Providers
                        the API's image downscaling is what limits small-text reading)
   oracle               returns the true answer (sanity check of the scorer: must score 100%)
   random               type-aware random guesser (chance floor)
+  template             reads ONLY the question text and answers by wording rules: a leak
+                       detector. It must not beat the share of ABSENT answers per wording.
 
 Modes
   image      question + drawing (normal)
@@ -171,6 +173,35 @@ class Oracle:
         return json.dumps({"answer": task["answer"], "confidence": 1.0, "evidence": task["evidence"]}), {}
 
 
+TAG_PAT = re.compile(r"'[^']*'|\b[A-Z]{1,4}-\d+\b")
+
+
+def wording(question: str) -> str:
+    """Question text with every tag and connector label replaced by X."""
+    return TAG_PAT.sub("X", question)
+
+
+# Wordings that generator 0.1 used ONLY for items not on the drawing (found by tabulating
+# its levels and sweeps suites). Frozen here so the same rules can be run on any suite.
+ABSENT_ONLY_V01 = {
+    "Following the flow arrows, which equipment item does pump X discharge into first?",
+    "Following the flow arrows from hand valve X, which pump or equipment item does the fluid reach first?",
+}
+
+
+class Template:
+    """Text-only leak detector: ABSENT for a wording that was absent-only in generator 0.1,
+    otherwise a fixed guess per answer type. Never looks at the drawing or the answer key."""
+    FIXED = {"yesno": "no", "int": 2, "tag": "P-101", "tagset": []}
+
+    def ask(self, task, image_path, text_only):
+        if wording(task["question"]) in ABSENT_ONLY_V01:
+            a = "ABSENT"
+        else:
+            a = self.FIXED.get(task["answer_type"])
+        return json.dumps({"answer": a, "confidence": 1.0, "evidence": []}), {}
+
+
 class RandomGuess:
     def __init__(self, sheets):
         self.tags = {s["sheet_id"]: [n["tag"] for n in s["nodes"] if n["tag"]] for s in sheets}
@@ -246,6 +277,8 @@ def make_provider(spec: str, sheets, detail="high"):
         return Oracle()
     if spec == "random":
         return RandomGuess(sheets)
+    if spec == "template":
+        return Template()
     if spec.startswith("simulated:"):
         return Simulated(spec.split(":", 1)[1], sheets)
     if spec.startswith("azure:"):
@@ -253,7 +286,7 @@ def make_provider(spec: str, sheets, detail="high"):
         if variant not in ("", "low", "tiles"):
             raise ValueError(f"unknown variant @{variant} (use @low or @tiles)")
         return Azure(dep, detail="low" if variant == "low" else detail, tiles=variant == "tiles")
-    raise ValueError(f"unknown model spec {spec!r} (use azure:<deployment>, oracle or random)")
+    raise ValueError(f"unknown model spec {spec!r} (use azure:<deployment>, oracle, random or template)")
 
 
 # ------------------------------------------------------------------ parsing
@@ -278,7 +311,7 @@ def parse_reply(txt: str) -> dict:
 
 # ------------------------------------------------------------------ runner
 def load_jsonl(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(l) for l in f if l.strip()]
 
 
@@ -304,7 +337,7 @@ def run(data_dir: str, model: str, out_dir: str, text_only=False, limit=None, wo
         done = {r["task_id"] for r in load_jsonl(path) if not r.get("meta", {}).get("error")}
         # rewrite without errored rows so they are retried
         keep = [r for r in load_jsonl(path) if r["task_id"] in done]
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             for r in keep:
                 f.write(json.dumps(r) + "\n")
     todo = [t for t in tasks if t["id"] not in done]
@@ -315,7 +348,7 @@ def run(data_dir: str, model: str, out_dir: str, text_only=False, limit=None, wo
         txt, meta = provider.ask(t, os.path.join(data_dir, t["image"]), text_only)
         rec = {"task_id": t["id"], "model": model, "mode": mode, "raw": txt, **parse_reply(txt), "meta": meta}
         with lock:
-            with open(path, "a") as f:
+            with open(path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(rec) + "\n")
         return rec
 

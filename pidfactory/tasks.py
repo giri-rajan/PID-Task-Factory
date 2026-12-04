@@ -102,6 +102,23 @@ def phantom_tag(plant: Plant, rng: random.Random, prefix: str, start: int):
     return f"{prefix}-{rng.choice(gaps)}"
 
 
+# ------------------------------------------------------------------ wordings
+# One string per question, shared by the present-item and ABSENT versions, so the wording
+# never reveals the answer (generator 0.1 had absent-only wordings; see docs/TECHNICAL.md).
+def q_next_from_valve(tag):
+    return (f"Following the flow arrows from hand valve {tag}, which pump or equipment item "
+            f"(tag starting P-, T-, V- or E-) does the fluid reach first?")
+
+
+def q_pump_discharge(tag):
+    return f"Following the flow arrows, which equipment item does pump {tag} discharge into first?"
+
+
+def q_loop_measured(tag):
+    return (f"Controller {tag} receives its measurement from a transmitter. "
+            f"On which equipment item is that transmitter mounted?")
+
+
 # ------------------------------------------------------------------ families
 def gen_count(plant, rng):
     out = []
@@ -152,7 +169,11 @@ def gen_line_connected(plant, rng, k=3):
         t = _t("line_connected", q, "yes" if conn else "no", "yesno", [na.tag, nb.tag])
         (yes if conn else no).append(t)
     n = min(len(yes), len(no), k)
-    return yes[:n] + no[:n] if n else (yes + no)[:1]
+    if n:
+        return yes[:n] + no[:n]
+    # one class only (e.g. a 2-line sheet): keep one, marked so the suite builder can drop it
+    # to keep yes/no balanced across the group
+    return [dict(t, unpaired=True) for t in (yes + no)[:1]]
 
 
 def gen_flow_path(plant, rng, k=3):
@@ -184,10 +205,17 @@ def gen_next_equipment(plant, rng, k=2):
         found = first_major_downstream(plant, v.id)
         if len(found) == 1:
             ans = next(iter(found))
-            q = (f"Following the flow arrows from hand valve {v.tag}, which pump or equipment item "
-                 f"(tag starting P-, T-, V- or E-) does the fluid reach first?")
-            out.append(_t("next_equipment", q, ans, "tag", [v.tag, ans]))
+            out.append(_t("next_equipment", q_next_from_valve(v.tag), ans, "tag", [v.tag, ans], subtype="from_valve"))
         if len(out) >= k:
+            break
+    # same wording as the phantom_pump ABSENT question, asked about a real pump
+    pumps = [n for n in plant.tagged({"pump"})]
+    rng.shuffle(pumps)
+    for pmp in pumps:
+        found = first_major_downstream(plant, pmp.id)
+        if len(found) == 1:
+            ans = next(iter(found))
+            out.append(_t("next_equipment", q_pump_discharge(pmp.tag), ans, "tag", [pmp.tag, ans], subtype="pump_discharge"))
             break
     return out
 
@@ -198,8 +226,7 @@ def gen_loop_measured(plant, rng):
         mid = c.meta.get("measures")
         if mid and plant.nodes[mid].kind in EQUIPMENT:
             eq = plant.nodes[mid]
-            q = (f"Controller {c.tag} receives its measurement from a transmitter. "
-                 f"On which equipment item is that transmitter mounted?")
+            q = q_loop_measured(c.tag)
             tx = next(n for n in plant.nodes.values() if n.kind == "transmitter" and n.meta.get("loop") == c.meta.get("loop"))
             out.append(_t("loop_measured", q, eq.tag, "tag", [c.tag, tx.tag, eq.tag]))
     return out
@@ -224,16 +251,17 @@ def gen_isolation(plant, rng, k=2):
 def gen_absent(plant, rng):
     out = []
     p = phantom_tag(plant, rng, "P", 101)
-    out.append(_t("absent", f"Following the flow arrows, which equipment item does pump {p} discharge into first?",
-                  ABSENT, "tag", subtype="phantom_pump", phantom=p))
+    out.append(_t("absent", q_pump_discharge(p), ABSENT, "tag", subtype="phantom_pump", phantom=p))
     loops = plant.used_numbers.get("LOOP", [])
     if loops:
         n = phantom_tag(plant, rng, "LOOP", 201).split("-")[1]
-        out.append(_t("absent", f"Controller LIC-{n} receives its measurement from a transmitter. On which equipment item is that transmitter mounted?",
-                      ABSENT, "tag", subtype="phantom_controller", phantom=f"LIC-{n}"))
+        # use a controller prefix that occurs on this sheet (LIC, TIC, PIC or FIC), so the
+        # prefix does not mark the phantom
+        prefixes = sorted({c.tag.split("-")[0] for c in plant.tagged({"controller"})}) or ["LIC"]
+        tag = f"{rng.choice(prefixes)}-{n}"
+        out.append(_t("absent", q_loop_measured(tag), ABSENT, "tag", subtype="phantom_controller", phantom=tag))
     hv = phantom_tag(plant, rng, "HV", 401)
-    out.append(_t("absent", f"Following the flow arrows from hand valve {hv}, which pump or equipment item does the fluid reach first?",
-                  ABSENT, "tag", subtype="phantom_valve", phantom=hv))
+    out.append(_t("absent", q_next_from_valve(hv), ABSENT, "tag", subtype="phantom_valve", phantom=hv))
     return out
 
 

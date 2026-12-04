@@ -347,7 +347,7 @@ def score_run(data_dir: str, results_dir: str, out_path: str | None = None, thre
         key = fn[:-6]
         variant = run_variant(key)
         report["runs"][key] = summarize(tasks, scored, threshold, sheets, variant)
-        with open(os.path.join(results_dir, key + ".scored.json"), "w") as f:
+        with open(os.path.join(results_dir, key + ".scored.json"), "w", encoding="utf-8") as f:
             json.dump(scored, f)
     # vision gain = image accuracy - text_only accuracy, per model and family
     gains = {}
@@ -362,7 +362,7 @@ def score_run(data_dir: str, results_dir: str, out_path: str | None = None, thre
     report["vision_gain"] = gains
     if out_path:
         os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-        with open(out_path, "w") as f:
+        with open(out_path, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2)
     return report
 

@@ -10,11 +10,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 
 from dotenv import load_dotenv
 
 
 def main():
+    # Windows consoles default to a legacy code page: never crash on ≤ or – in printed reports
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     load_dotenv()
     ap = argparse.ArgumentParser(prog="pidfactory")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -81,7 +86,7 @@ def main():
         rep["threshold"] = a.threshold
         charts(rep, os.path.join(res, "charts"))
         md = markdown(rep)
-        with open(os.path.join(res, "report.md"), "w") as f:
+        with open(os.path.join(res, "report.md"), "w", encoding="utf-8") as f:
             f.write(md)
         print(md)
     elif a.cmd == "app":

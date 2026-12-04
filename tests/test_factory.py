@@ -1,5 +1,4 @@
 """End-to-end checks for the task factory. Run: python -m unittest discover tests"""
-import json
 import math
 import os
 import shutil
@@ -57,6 +56,85 @@ class FactoryTest(unittest.TestCase):
         a = load_jsonl(os.path.join(self.levels, "tasks.jsonl"))
         b = load_jsonl(os.path.join(again, "tasks.jsonl"))
         self.assertEqual(a, b)
+
+    def test_no_flow_arrow_near_a_crossing(self):
+        """An arrowhead on a crossing reads as a junction dot (what line_connected tests)."""
+        from pidfactory.dials import Dials
+        from pidfactory.plant import generate
+        from pidfactory.render import ARROW_CLEAR, render
+        crossings = 0
+        for s in load_jsonl(os.path.join(self.levels, "sheets.jsonl")):
+            plant = generate(s["seed"], Dials(**s["dials"]))
+            if s.get("twin_of"):
+                continue
+            _, meta = render(plant)
+            for cx, cy, *_ in plant.crossings:
+                crossings += 1
+                for ax, ay, _ in meta["arrows"]:
+                    self.assertGreaterEqual(math.hypot(ax - cx, ay - cy), ARROW_CLEAR, s["sheet_id"])
+        self.assertGreater(crossings, 0, "suite should contain crossings to test")
+
+    def test_arrow_check_rejects_old_placement(self):
+        """The integrity filter catches the old rule (arrow at the middle of the longest segment)."""
+        from pidfactory.dials import LEVELS
+        from pidfactory.factory import check_sheet
+        from pidfactory.plant import generate
+        from pidfactory.render import render
+        hits = 0
+        for seed in range(40):
+            plant = generate(seed, LEVELS[4])
+            if plant.crossings:
+                _, meta = render(plant, legacy_arrows=True)
+                hits += check_sheet(plant, meta) == "arrow_near_crossing"
+        self.assertGreater(hits, 0)
+
+    def test_absent_wordings_also_ask_about_present_items(self):
+        """No wording may be used only for items that are not on the drawing: otherwise the
+        text alone gives away ABSENT (generator 0.1 had two such wordings)."""
+        import random as _random
+        from pidfactory.dials import LEVELS
+        from pidfactory.harness import wording
+        from pidfactory.plant import generate
+        from pidfactory.tasks import ABSENT, generate_tasks
+        absent, present = set(), set()
+        for lv in (2, 3, 4):
+            for seed in range(20):
+                plant = generate(1000 * lv + seed, LEVELS[lv])
+                for t in generate_tasks(plant, _random.Random(seed)):
+                    (absent if t["answer"] == ABSENT else present).add(wording(t["question"]))
+        self.assertTrue(absent)
+        self.assertEqual(absent - present, set())
+
+    def test_phantom_controller_prefix_occurs_on_sheet(self):
+        import random as _random
+        from pidfactory.dials import LEVELS
+        from pidfactory.plant import generate
+        from pidfactory.tasks import gen_absent
+        for seed in range(30):
+            plant = generate(seed, LEVELS[3])
+            real = {c.tag.split("-")[0] for c in plant.tagged({"controller"})}
+            for t in gen_absent(plant, _random.Random(seed)):
+                if t.get("subtype") == "phantom_controller":
+                    self.assertIn(t["phantom"].split("-")[0], real)
+
+    def test_template_baseline_has_no_edge(self):
+        """The text-only template baseline must not beat the ABSENT share of each wording."""
+        from collections import defaultdict
+        from pidfactory.harness import wording
+        res = os.path.join(self.tmp, "res-template")
+        run(self.levels, "template", res, workers=2)
+        tasks = {t["id"]: t for t in load_jsonl(os.path.join(self.levels, "tasks.jsonl"))}
+        rows = defaultdict(lambda: [0, 0, 0])   # wording -> [n, correct, absent]
+        for s in load_jsonl(os.path.join(res, "template__image.jsonl")):
+            t = tasks[s["task_id"]]
+            sc = score_one(t, s)
+            r = rows[wording(t["question"])]
+            r[0] += 1
+            r[1] += bool(sc["correct"])
+            r[2] += t["answer"] == "ABSENT"
+        for w, (n, ok, ab) in rows.items():
+            if ab:
+                self.assertLessEqual(ok, ab, w)
 
     # ---------------------------------------------------------------- scoring
     def test_oracle_scores_perfectly(self):

@@ -142,26 +142,65 @@ def draw_bubble(c, n):
     c.sym(n.id, (n.x - r, n.y - r, n.x + r, n.y + r))
 
 
-def draw_arrow(c, p, q):
-    """Filled flow arrow at the middle of segment p->q."""
-    mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+ARROW_HALF = 9          # half-length of an arrowhead along the pipe
+ARROW_CLEAR = 24       # an arrow must be at least this far from any crossing or junction dot
+TEE_CLEAR = 16         # fallback clearance from a junction dot (never from a crossing)
+ARROW_FRACTIONS = (0.5, 0.3, 0.7, 0.2, 0.8)
+
+
+def draw_arrow(c, p, q, at):
+    """Filled flow arrow centred on point `at` of segment p->q, pointing from p to q."""
     L = math.hypot(q[0] - p[0], q[1] - p[1])
-    if L < 34:
-        return
     ux, uy = (q[0] - p[0]) / L, (q[1] - p[1]) / L
-    a = 9
+    mx, my = at
+    a = ARROW_HALF
     tip = (mx + ux * a, my + uy * a)
     b1 = (mx - ux * a - uy * a * 0.7, my - uy * a + ux * a * 0.7)
     b2 = (mx - ux * a + uy * a * 0.7, my - uy * a - ux * a * 0.7)
     c.poly([tip, b1, b2], fill=INK, w=1)
 
 
+def place_arrow(segs, crossings, tees, clear=ARROW_CLEAR, tee_clear=TEE_CLEAR, legacy=False):
+    """Where to put an edge's flow arrow: (p, q, point) or None.
+
+    Segments are tried longest first and, on each, 50%, 30%, 70%, 20%, 80% along it; the first
+    point at least `clear` units from every pipe crossing and junction dot wins. Without this a
+    centred arrow lands exactly on transfer-line crossings (row gaps line up) and, on sheets drawn
+    without hops, looks like the junction dot that line_connected and flow_path ask about.
+    Short stubs between a junction dot and a valve have no such point; for those a second pass
+    keeps the full clearance from crossings but allows `tee_clear` from a junction dot (arrowhead
+    plus dot radius plus a visible gap), so the stub keeps its arrow.
+    `legacy=True` reproduces the old rule (midpoint of the longest segment) for before/after checks."""
+    by_len = sorted(segs, key=lambda s: -math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]))
+    if legacy:
+        p, q = by_len[0]
+        if math.hypot(q[0] - p[0], q[1] - p[1]) < 34:
+            return None
+        return p, q, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+    far = lambda pt, pts, d: all(math.hypot(pt[0] - x, pt[1] - y) >= d for x, y in pts)
+    for dot_clear in (clear, tee_clear):
+        for p, q in by_len:
+            L = math.hypot(q[0] - p[0], q[1] - p[1])
+            if L < 34:
+                continue
+            for t in ARROW_FRACTIONS:
+                if t * L < ARROW_HALF + 4 or (1 - t) * L < ARROW_HALF + 4:
+                    continue
+                pt = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                if far(pt, crossings, clear) and far(pt, tees, dot_clear):
+                    return p, q, pt
+    return None
+
+
 # ------------------------------------------------------------------ main
-def render(plant: Plant) -> tuple[Image.Image, dict]:
+def render(plant: Plant, legacy_arrows: bool = False) -> tuple[Image.Image, dict]:
     d = plant.dials
     c = Canvas(plant.width, plant.height, d.tag_font_px)
     hop_r = 8
     cross_pts = {(round(x), round(y)) for x, y, *_ in plant.crossings}
+    crossings = [(x, y) for x, y, *_ in plant.crossings]
+    tees = [(n.x, n.y) for n in plant.nodes.values() if n.kind == "tee"]
+    arrows, no_arrow = [], []
 
     # pipes: process (solid) under symbols, with hops at crossings on the horizontal run
     for e in plant.edges:
@@ -180,10 +219,13 @@ def render(plant: Plant) -> tuple[Image.Image, dict]:
                     c.d.arc([c.P(hx - hop_r, p[1] - hop_r), c.P(hx + hop_r, p[1] + hop_r)], 180, 360, fill=INK, width=3 * S)
             else:
                 c.line([p, q], 3)
-        # flow arrow on the longest segment
-        segs = segments(e)
-        p, q = max(segs, key=lambda s: math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]))
-        draw_arrow(c, p, q)
+        # flow arrow, kept clear of crossings and junction dots
+        spot = place_arrow(segments(e), crossings, tees, legacy=legacy_arrows)
+        if spot:
+            draw_arrow(c, *spot)
+            arrows.append((round(spot[2][0], 1), round(spot[2][1], 1), e.id))
+        else:
+            no_arrow.append(e.id)
 
     # signal lines (dashed)
     for e in plant.edges:
@@ -226,7 +268,7 @@ def render(plant: Plant) -> tuple[Image.Image, dict]:
             draw_bubble(c, n)
 
     img = c.img
-    meta = {"texts": c.texts, "symbols": c.symbols, "scale": 1.0}
+    meta = {"texts": c.texts, "symbols": c.symbols, "scale": 1.0, "arrows": arrows, "edges_without_arrow": no_arrow}
 
     # ---- scan degradations
     rng = random.Random(plant.seed * 7 + 1)

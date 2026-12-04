@@ -61,7 +61,7 @@ def export_samples(pairs: list[tuple[str, str]], out_dir: str = "samples") -> li
                       for t in tasks if t["sheet_id"] == sid]
                 meta = {"sheet_id": sid, "level": s.get("level"), "dials": s["dials"], "seed": s["seed"],
                         "twin_of": s.get("twin_of"), "flipped_line": s.get("flipped"), "questions": qs}
-                with open(os.path.join(dst, "sheets", f"{sid}.json"), "w") as f:
+                with open(os.path.join(dst, "sheets", f"{sid}.json"), "w", encoding="utf-8") as f:
                     json.dump(meta, f, indent=2)
         made.append(dst)
     return made

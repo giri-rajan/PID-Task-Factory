@@ -24,7 +24,7 @@ def export(pairs: list[tuple[str, str]], app_dir: str = APP_DIR, threshold=0.8) 
         tasks = load_jsonl(os.path.join(data_dir, "tasks.jsonl"))
         tmap = {t["id"]: t for t in tasks}
         smap = {s["sheet_id"]: s for s in sheets}
-        with open(os.path.join(data_dir, "manifest.json")) as f:
+        with open(os.path.join(data_dir, "manifest.json"), encoding="utf-8") as f:
             manifest = json.load(f)
         img_out = os.path.join(out_data, name, "images")
         os.makedirs(img_out, exist_ok=True)
@@ -66,6 +66,6 @@ def export(pairs: list[tuple[str, str]], app_dir: str = APP_DIR, threshold=0.8) 
                                   "sheets": light, "tasks": tasks, "results": results, "report": report}
     bundle["simulated_runs"] = sorted(simulated)
     path = os.path.join(out_data, "bundle.json")
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(bundle, f, separators=(",", ":"))
     return path

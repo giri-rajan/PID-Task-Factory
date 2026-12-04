@@ -3,6 +3,7 @@
 Integrity checks run at build time ("verified by construction"):
   * render <-> graph consistency: every tag in the graph is printed exactly once
   * no label overlaps another label or another item's symbol (ambiguous reading)
+  * no flow arrow sits within ARROW_CLEAR of a pipe crossing (it would read as a junction dot)
   * duplicate topologies are dropped (Weisfeiler-Lehman graph hash)
   * yes/no answers are balanced per family
   * every rejection is counted with its reason
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import random
 from collections import Counter, defaultdict
@@ -18,7 +20,7 @@ from collections import Counter, defaultdict
 from . import __version__
 from .dials import Dials, LEVELS, SWEEPS, SWEEP_BASE
 from .plant import generate, Plant
-from .render import render
+from .render import ARROW_CLEAR, render
 from .tasks import generate_tasks, flip_transfer_twin, twin_questions
 
 
@@ -49,6 +51,11 @@ def check_sheet(plant: Plant, meta: dict):
         for j in range(i + 1, len(texts)):
             if texts[i][2] != texts[j][2] and _overlap(texts[i][1], texts[j][1]):
                 return "label_overlap"
+    # flow arrow on (or next to) a pipe crossing reads as a junction dot
+    for ax, ay, _ in meta.get("arrows", []):
+        for cx, cy, *_ in plant.crossings:
+            if math.hypot(ax - cx, ay - cy) < ARROW_CLEAR:
+                return "arrow_near_crossing"
     # label vs someone else's symbol
     for s, box, nid in texts:
         for sid, sbox in meta["symbols"].items():
@@ -148,16 +155,36 @@ def build(out_dir: str, groups: list[tuple[dict, Dials, int]], per_family=2, twi
                     t.update(id=f"{sheet_id}-q{k:02d}", sheet_id=sheet_id, image=path, **group)
                     tasks.append(t)
 
-    with open(os.path.join(out_dir, "sheets.jsonl"), "w") as f:
+    tasks = _balance_unpaired(tasks)
+    with open(os.path.join(out_dir, "sheets.jsonl"), "w", encoding="utf-8") as f:
         for s in sheets:
             f.write(json.dumps(s) + "\n")
-    with open(os.path.join(out_dir, "tasks.jsonl"), "w") as f:
+    with open(os.path.join(out_dir, "tasks.jsonl"), "w", encoding="utf-8") as f:
         for t in tasks:
             f.write(json.dumps(t) + "\n")
     manifest = make_manifest(sheets, tasks, rejects, groups, base_seed)
-    with open(os.path.join(out_dir, "manifest.json"), "w") as f:
+    with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
     return manifest
+
+
+def _balance_unpaired(tasks: list[dict]) -> list[dict]:
+    """Single-class line_connected questions (sheets where every pair of lines is connected,
+    or none is) skew the yes/no split. Within each group, drop just enough of the majority
+    class among those to balance it; paired questions are never dropped."""
+    drop = set()
+    by_group = defaultdict(list)
+    for t in tasks:
+        if t["family"] == "line_connected":
+            by_group[t["group"]].append(t)
+    for ts in by_group.values():
+        yes = [t for t in ts if t["answer"] == "yes"]
+        no = [t for t in ts if t["answer"] == "no"]
+        big, small = (yes, no) if len(yes) > len(no) else (no, yes)
+        surplus = len(big) - len(small)
+        for t in [t for t in big if t.get("unpaired")][:surplus]:
+            drop.add(t["id"])
+    return [t for t in tasks if t["id"] not in drop]
 
 
 def make_manifest(sheets, tasks, rejects, groups, base_seed):
